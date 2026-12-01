@@ -63,6 +63,7 @@ tbody tr:hover td{background:#fff8fc}
 .chip{display:inline-block;background:var(--soft);color:var(--pink);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;margin-right:4px}
 #msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;display:none;z-index:9}
 dialog{border:0;border-radius:22px;padding:22px;width:min(460px,94vw);box-shadow:0 30px 70px rgba(31,42,68,.25)}dialog::backdrop{background:rgba(31,42,68,.4);backdrop-filter:blur(3px)}dialog label{margin-bottom:10px}
+.teams{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.teams button{border-radius:30px;font-weight:600;font-size:14px}.teams button.on{background:var(--pink);border-color:var(--pink);color:#fff}.teams b{margin-left:6px;opacity:.7}
 [hidden]{display:none!important}
 @media(max-width:600px){main{padding:10px}.bar label{flex:1 1 140px}}
 </style>
@@ -88,10 +89,11 @@ dialog{border:0;border-radius:22px;padding:22px;width:min(460px,94vw);box-shadow
   <label id="pl">ব্যক্তি<select id="person"></select></label>
   <button id="csv">Excel (CSV) ডাউনলোড</button><button id="reload">রিফ্রেশ</button><button class="p" id="add">+ নতুন কাজ</button>
  </div>
+ <div data-view="dash tasks"><div class="teams" id="teams"></div></div>
  <div class="kpis" id="kpis" data-view="dash"></div>
  <div class="card" data-view="dash"><h3 id="sumTitle">কে কতটুকু করেছে</h3><div class="scroll"><table id="summary"></table></div></div>
  <div data-view="dash"><div class="card" id="monthsCard"><h3>মাস অনুযায়ী</h3><div class="scroll"><table id="months"></table></div></div></div>
- <div class="card" data-view="tasks"><h3>কাজের তালিকা</h3><div class="scroll"><table id="list"></table></div></div>
+ <div data-view="tasks"><div id="list"></div></div>
  <div class="card" data-view="plan">
   <div class="bar between"><div class="bar"><label>মাস<input type="month" id="pmonth"></label><label id="ppl">কার প্ল্যান<select id="pperson"></select></label></div><button class="p" id="bulk">+ পুরো মাসের প্ল্যান দিন</button></div>
   <p id="psum"></p><div class="days" id="days"></div>
@@ -108,7 +110,7 @@ const CLIENT_ID = '172289865606-5r5udous9gn0b42sih0qcgou84ike10h.apps.googleuser
 // ============================================================
 const $ = id => document.getElementById(id);
 const STATUS = ['Not Started','In Progress','Done','N/A','Cancelled'];
-let token = '', data = null, view = 'dash', newFor = {};
+let token = '', data = null, view = 'dash', newFor = {}, team = '';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso = d => d.toISOString().slice(0,10);
 const utc = s => new Date(s + 'T00:00:00Z');
@@ -145,9 +147,10 @@ function stats(list) {
 const nameOf = e => (data.users.find(u => u.email.toLowerCase() === e.toLowerCase()) || {}).name || e;
 const statCells = c => `<td>${c.total}</td><td>${c.Done}</td><td>${c['In Progress']}</td><td>${c.Pending}</td><td>${c.Overdue}</td><td>${c.pct}%<div class="meter"><i style="width:${c.pct}%"></i></div></td>`;
 const statHead = first => `<tr><th>${first}</th><th>মোট</th><th>Done</th><th>চলছে</th><th>বাকি</th><th>Overdue</th><th>অগ্রগতি</th></tr>`;
-function filtered() {
+const teamOf = t => t.team || (data.users.find(u => u.email.toLowerCase() === t.email.toLowerCase()) || {}).team || 'অন্যান্য';
+function filtered(everyTeam) {
   const [a,b] = period(), p = $('person').value;
-  return data.tasks.filter(t => t.date >= a && t.date <= b && (!p || t.email === p)).sort((x,y) => x.date.localeCompare(y.date));
+  return data.tasks.filter(t => t.date >= a && t.date <= b && (!p || t.email === p) && (everyTeam || !team || teamOf(t) === team)).sort((x,y) => x.date.localeCompare(y.date));
 }
 
 function showPlan() {
@@ -199,6 +202,11 @@ function show() {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   $('hello').textContent = 'স্বাগতম, ' + me.name;
   showPlan();
+  if (!all) team = '';
+  const pool = filtered(true), names = [...new Set([...data.users.filter(u => u.access === 'Staff' && u.active !== 'no').map(u => u.team), ...pool.map(teamOf)].filter(Boolean))];
+  if (team && !names.includes(team)) team = '';
+  $('teams').hidden = !all;
+  $('teams').innerHTML = ['', ...names].map(n => `<button class="${n === team ? 'on' : ''}" data-t="${esc(n)}">${esc(n || 'সব টিম')}<b>${stats(pool.filter(t => !n || teamOf(t) === n)).total}</b></button>`).join('');
   const [a,b] = period(), list = filtered(), s = stats(list);
   $('range').textContent = 'সময়: ' + a + ' থেকে ' + b;
   $('ring').style.setProperty('--p', s.pct); $('ring').firstElementChild.textContent = s.pct + '%';
@@ -209,8 +217,13 @@ function show() {
   $('monthsCard').hidden = $('mode').value !== 'year';
   const months = []; for (let d = utc(a); iso(d) <= b; d.setUTCMonth(d.getUTCMonth()+1)) months.push(iso(d).slice(0,7));
   $('months').innerHTML = statHead('মাস') + months.map(m => `<tr><td>${m}</td>${statCells(stats(list.filter(t => t.date.startsWith(m))))}</tr>`).join('');
-  $('list').innerHTML = '<tr><th>তারিখ</th><th>নাম</th><th>কাজ</th><th>অবস্থা</th><th>লিংক</th><th>দেরির কারণ / মন্তব্য</th><th></th></tr>' +
-    (list.map(t => `<tr><td>${esc(t.date)}</td><td>${esc(nameOf(t.email))}<br><small>${esc(t.team)}</small></td><td>${esc(t.title)}</td><td><span class="tag ${state(t).split(' ')[0]}">${state(t)}</span></td><td>${/^https?:\/\//i.test(t.link) ? `<a href="${esc(t.link)}" target="_blank" rel="noopener">দেখুন</a>` : ''}</td><td>${esc([t.delayReason,t.remarks].filter(Boolean).join(' · '))}</td><td>${edit ? `<button data-id="${esc(t.id)}">রিপোর্ট</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">এই সময়ে কোনো কাজ নেই</td></tr>');
+  const head = '<tr><th>তারিখ</th><th>নাম</th><th>কাজ</th><th>অবস্থা</th><th>লিংক</th><th>দেরির কারণ / মন্তব্য</th><th></th></tr>';
+  const row = t => `<tr><td>${esc(t.date)}</td><td>${esc(nameOf(t.email))}<br><small>${esc(t.team)}</small></td><td>${esc(t.title)}</td><td><span class="tag ${state(t).split(' ')[0]}">${state(t)}</span></td><td>${/^https?:\/\//i.test(t.link) ? `<a href="${esc(t.link)}" target="_blank" rel="noopener">দেখুন</a>` : ''}</td><td>${esc([t.delayReason,t.remarks].filter(Boolean).join(' · '))}</td><td>${edit ? `<button data-id="${esc(t.id)}">রিপোর্ট</button>` : ''}</td></tr>`;
+  const groups = all ? names.filter(n => list.some(t => teamOf(t) === n)) : [''];
+  if (all && list.some(t => !names.includes(teamOf(t)))) groups.push('অন্যান্য');
+  $('list').innerHTML = list.length ? groups.map(n => { const g = all ? list.filter(t => teamOf(t) === n) : list, c = stats(g);
+    return `<div class="card"><div class="bar between"><h3>${esc(n || 'আমার কাজ')}</h3><div><span class="chip">মোট ${c.total}</span><span class="chip">Done ${c.Done}</span><span class="chip">Overdue ${c.Overdue}</span><span class="chip">${c.pct}%</span></div></div><div class="scroll"><table>${head}${g.map(row).join('')}</table></div></div>`; }).join('')
+    : '<div class="card">এই সময়ে কোনো কাজ নেই</div>';
   $('count').textContent = data.users.filter(u => u.active !== 'no').length + ' জন চালু';
   $('users').innerHTML = data.users.map((u,i) => `<div class="member ${u.active === 'no' ? 'off' : ''}"><div class="av">${esc((u.name || u.email).charAt(0).toUpperCase())}</div><b>${esc(u.name || u.email)}</b><small>${esc(u.email)}</small><div><span class="chip">${esc(u.access)}</span>${u.team ? `<span class="chip">${esc(u.team)}</span>` : ''}${u.active === 'no' ? '<span class="chip">বন্ধ</span>' : ''}</div><button data-u="${i}">এডিট</button></div>`).join('');
 }
@@ -276,7 +289,9 @@ $('nav').onclick = e => { if (e.target.dataset.v) { view = e.target.dataset.v; s
 $('users').onclick = e => { const i = e.target.dataset.u; if (i !== undefined) userDialog(data.users[i]); };
 $('add').onclick = () => taskDialog({});
 $('addUser').onclick = () => userDialog({});
-['mode','date','person'].forEach(i => $(i).onchange = show);
+['mode','date'].forEach(i => $(i).onchange = show);
+$('person').onchange = () => { team = ''; show(); };
+$('teams').onclick = e => { const b = e.target.closest('button'); if (b) { team = b.dataset.t; $('person').value = ''; show(); } };
 $('reload').onclick = () => run('load');
 $('csv').onclick = () => {
   const q = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g,'""') + '"'; };
