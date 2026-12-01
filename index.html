@@ -64,6 +64,7 @@ tbody tr:hover td{background:#fff8fc}
 #msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;display:none;z-index:9}
 dialog{border:0;border-radius:22px;padding:22px;width:min(460px,94vw);box-shadow:0 30px 70px rgba(31,42,68,.25)}dialog::backdrop{background:rgba(31,42,68,.4);backdrop-filter:blur(3px)}dialog label{margin-bottom:10px}
 .teams{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.teams button{border-radius:30px;font-weight:600;font-size:14px}.teams button.on{background:var(--pink);border-color:var(--pink);color:#fff}.teams b{margin-left:6px;opacity:.7}
+.person{padding:14px 18px}.person summary{display:flex;gap:14px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none}.person summary::-webkit-details-marker{display:none}.person .who{display:flex;flex-direction:column;flex:1;min-width:150px}.person .done{font-size:13px;color:var(--mute)}.person .done b{font-size:18px;color:var(--ink)}.person .arrow{color:var(--pink);font-size:20px;transition:rotate .15s}.person[open] .arrow{rotate:180deg}.person[open] summary{margin-bottom:12px}
 [hidden]{display:none!important}
 @media(max-width:600px){main{padding:10px}.bar label{flex:1 1 140px}}
 </style>
@@ -111,6 +112,7 @@ const CLIENT_ID = '172289865606-5r5udous9gn0b42sih0qcgou84ike10h.apps.googleuser
 const $ = id => document.getElementById(id);
 const STATUS = ['Not Started','In Progress','Done','N/A','Cancelled'];
 let token = '', data = null, view = 'dash', newFor = {}, team = '';
+const opened = new Set();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso = d => d.toISOString().slice(0,10);
 const utc = s => new Date(s + 'T00:00:00Z');
@@ -219,11 +221,10 @@ function show() {
   $('months').innerHTML = statHead('মাস') + months.map(m => `<tr><td>${m}</td>${statCells(stats(list.filter(t => t.date.startsWith(m))))}</tr>`).join('');
   const head = '<tr><th>তারিখ</th><th>নাম</th><th>কাজ</th><th>অবস্থা</th><th>লিংক</th><th>দেরির কারণ / মন্তব্য</th><th></th></tr>';
   const row = t => `<tr><td>${esc(t.date)}</td><td>${esc(nameOf(t.email))}<br><small>${esc(t.team)}</small></td><td>${esc(t.title)}</td><td><span class="tag ${state(t).split(' ')[0]}">${state(t)}</span></td><td>${/^https?:\/\//i.test(t.link) ? `<a href="${esc(t.link)}" target="_blank" rel="noopener">দেখুন</a>` : ''}</td><td>${esc([t.delayReason,t.remarks].filter(Boolean).join(' · '))}</td><td>${edit ? `<button data-id="${esc(t.id)}">রিপোর্ট</button>` : ''}</td></tr>`;
-  const groups = all ? names.filter(n => list.some(t => teamOf(t) === n)) : [''];
-  if (all && list.some(t => !names.includes(teamOf(t)))) groups.push('অন্যান্য');
-  $('list').innerHTML = list.length ? groups.map(n => { const g = all ? list.filter(t => teamOf(t) === n) : list, c = stats(g);
-    return `<div class="card"><div class="bar between"><h3>${esc(n || 'আমার কাজ')}</h3><div><span class="chip">মোট ${c.total}</span><span class="chip">Done ${c.Done}</span><span class="chip">Overdue ${c.Overdue}</span><span class="chip">${c.pct}%</span></div></div><div class="scroll"><table>${head}${g.map(row).join('')}</table></div></div>`; }).join('')
-    : '<div class="card">এই সময়ে কোনো কাজ নেই</div>';
+  const sel = $('person').value;
+  const who = all ? [...new Set([...data.users.filter(u => u.access === 'Staff' && u.active !== 'no' && (!team || u.team === team) && (!sel || u.email.toLowerCase() === sel)).map(u => u.email.toLowerCase()), ...list.map(t => t.email.toLowerCase())])] : [me.email.toLowerCase()];
+  $('list').innerHTML = who.map(e => { const g = list.filter(t => t.email.toLowerCase() === e), c = stats(g), u = data.users.find(u => u.email.toLowerCase() === e) || {};
+    return `<details class="card person" data-e="${esc(e)}" ${!all || opened.has(e) ? 'open' : ''}><summary><span class="av">${esc(nameOf(e).charAt(0).toUpperCase())}</span><span class="who"><b>${esc(nameOf(e))}</b><small>${esc(u.team || (g[0] && g[0].team) || '')}</small></span><span class="done"><b>${c.Done}/${c.total}</b> কাজ শেষ<div class="meter"><i style="width:${c.pct}%"></i></div></span><span><span class="chip">${c.pct}%</span><span class="chip">চলছে ${c['In Progress']}</span><span class="chip">বাকি ${c.Pending}</span><span class="chip">Overdue ${c.Overdue}</span></span><span class="arrow">▾</span></summary>${g.length ? `<div class="scroll"><table>${head}${g.map(row).join('')}</table></div>` : '<p>এই সময়ে কোনো কাজ নেই</p>'}</details>`; }).join('') || '<div class="card">কোনো মেম্বার নেই</div>';
   $('count').textContent = data.users.filter(u => u.active !== 'no').length + ' জন চালু';
   $('users').innerHTML = data.users.map((u,i) => `<div class="member ${u.active === 'no' ? 'off' : ''}"><div class="av">${esc((u.name || u.email).charAt(0).toUpperCase())}</div><b>${esc(u.name || u.email)}</b><small>${esc(u.email)}</small><div><span class="chip">${esc(u.access)}</span>${u.team ? `<span class="chip">${esc(u.team)}</span>` : ''}${u.active === 'no' ? '<span class="chip">বন্ধ</span>' : ''}</div><button data-u="${i}">এডিট</button></div>`).join('');
 }
@@ -278,6 +279,7 @@ function userDialog(u) {
 }
 
 $('dlg').onclick = e => { if (e.target === $('dlg')) { const r = $('dlg').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $('dlg').close(); } };
+$('list').addEventListener('toggle', e => { const k = e.target.dataset.e; if (k) e.target.open ? opened.add(k) : opened.delete(k); }, true);
 $('list').onclick = e => { const id = e.target.dataset.id; if (id) taskDialog(data.tasks.find(t => t.id === id)); };
 $('days').onclick = e => {
   const {id, date} = e.target.dataset;
