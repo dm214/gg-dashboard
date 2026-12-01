@@ -66,7 +66,7 @@ dialog{border:0;border-radius:22px;padding:22px;width:min(460px,94vw);box-shadow
 .teams{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.teams button{border-radius:30px;font-weight:600;font-size:14px}.teams button.on{background:var(--pink);border-color:var(--pink);color:#fff}.teams b{margin-left:6px;opacity:.7}
 .person{padding:14px 18px}.person summary{display:flex;gap:14px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none}.person summary::-webkit-details-marker{display:none}.person .who{display:flex;flex-direction:column;flex:1;min-width:150px}.person .done{font-size:13px;color:var(--mute)}.person .done b{font-size:18px;color:var(--ink)}.person .arrow{color:var(--pink);font-size:20px;transition:rotate .15s}.person[open] .arrow{rotate:180deg}.person[open] summary{margin-bottom:12px}
 .High{background:#fee2e2;color:#b91c1c}.Medium{background:#fef3c7;color:#92600a}.Low{background:#e0f2fe;color:#0369a1}.upbox{max-height:340px;overflow:auto}
-[hidden]{display:none!important}
+.acts{white-space:nowrap}.acts button:disabled{opacity:.3}[hidden]{display:none!important}
 @media(max-width:600px){main{padding:10px}.bar label{flex:1 1 140px}}
 </style>
 </head>
@@ -83,7 +83,7 @@ dialog{border:0;border-radius:22px;padding:22px;width:min(460px,94vw);box-shadow
  <section class="side"><div class="spark"><img src="data:image/png;base64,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" alt="Glossy Glow"></div><h2>স্বাগতম</h2><p class="sub">আপনার অফিসে যোগ করা Gmail দিয়ে লগইন করুন</p><div id="gbtn"></div><div id="demo" hidden><p class="sub">ডেমো মোড (নমুনা ডাটা), একটি রোল বেছে নিন</p><div class="roles"></div></div><p class="note">তালিকায় আপনার Gmail না থাকলে Admin-কে জানান।</p></section>
 </div>
 <div id="app" hidden>
- <nav id="nav"><button data-v="dash" class="on">ড্যাশবোর্ড</button><button data-v="plan">৩০ দিনের প্ল্যান</button><button data-v="tasks">কাজ ও রিপোর্ট</button><button data-v="prio" id="prioTab">Priority লিস্ট</button><button data-v="team" id="teamTab">টিম মেম্বার</button></nav>
+ <nav id="nav"><button data-v="dash" class="on">ড্যাশবোর্ড</button><button data-v="plan">৩০ দিনের প্ল্যান</button><button data-v="tasks">কাজ ও রিপোর্ট</button><button data-v="prio" id="prioTab">কাজের ক্রম</button><button data-v="team" id="teamTab">টিম মেম্বার</button></nav>
  <div class="hero" data-view="dash tasks"><div><h2 id="hello"></h2><p id="range"></p></div><div class="ring" id="ring"><b></b></div></div>
  <div class="card bar" data-view="dash tasks">
   <label>রিপোর্ট<select id="mode"><option value="day">দৈনিক</option><option value="week">সাপ্তাহিক (শনি–শুক্র)</option><option value="month" selected>মাসিক</option><option value="year">বার্ষিক (১২ মাস)</option></select></label>
@@ -115,6 +115,7 @@ const CLIENT_ID = '172289865606-5r5udous9gn0b42sih0qcgou84ike10h.apps.googleuser
 const $ = id => document.getElementById(id);
 const STATUS = ['Not Started','In Progress','Done','N/A','Cancelled'];
 const RANK = {High:1, Medium:2, Low:3};
+const inOrder = list => [...list].sort((x,y) => (Number(x.seq) || 1e9) - (Number(y.seq) || 1e9) || (RANK[x.priority] || 9) - (RANK[y.priority] || 9) || x.date.localeCompare(y.date));
 const prio = t => RANK[t.priority] ? `<span class="tag ${t.priority}">${t.priority}</span>` : '';
 let token = '', data = null, view = 'dash', newFor = {}, team = '';
 const opened = new Set();
@@ -204,7 +205,7 @@ function show() {
   const cur = $('person').value;
   $('person').innerHTML = '<option value="">সবাই</option>' + data.users.map(u => `<option value="${esc(u.email.toLowerCase())}">${esc(u.name)} ${esc(u.team)}</option>`).join('');
   $('person').value = cur;
-  $('pl').hidden = !all; $('add').hidden = !edit; $('teamTab').hidden = !admin; $('prioTab').hidden = !all; if (!all && view === 'prio') view = 'dash'; if (!admin && view === 'team') view = 'dash';
+  $('pl').hidden = !all; $('add').hidden = !edit; $('teamTab').hidden = !admin; if (!admin && view === 'team') view = 'dash';
   document.querySelectorAll('[data-view]').forEach(el => el.hidden = !el.dataset.view.split(' ').includes(view));
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   $('hello').textContent = 'স্বাগতম, ' + me.name;
@@ -226,9 +227,11 @@ function show() {
   $('months').innerHTML = statHead('মাস') + months.map(m => `<tr><td>${m}</td>${statCells(stats(list.filter(t => t.date.startsWith(m))))}</tr>`).join('');
   const head = '<tr><th>তারিখ</th><th>নাম</th><th>কাজ</th><th>অবস্থা</th><th>লিংক</th><th>দেরির কারণ / মন্তব্য</th><th></th></tr>';
   const row = t => `<tr><td>${esc(t.date)}</td><td>${esc(nameOf(t.email))}<br><small>${esc(t.team)}</small></td><td>${esc(t.title)} ${prio(t)}</td><td><span class="tag ${state(t).split(' ')[0]}">${state(t)}</span></td><td>${/^https?:\/\//i.test(t.link) ? `<a href="${esc(t.link)}" target="_blank" rel="noopener">দেখুন</a>` : ''}</td><td>${esc([t.delayReason,t.remarks].filter(Boolean).join(' · '))}</td><td>${edit ? `<button data-id="${esc(t.id)}">রিপোর্ট</button>` : ''}</td></tr>`;
-  const open = data.tasks.filter(t => !['Done','N/A','Cancelled'].includes(t.status)).sort((x,y) => x.date.localeCompare(y.date));
-  $('plist').innerHTML = [['High','High'],['Medium','Medium'],['Low','Low'],['','Priority দেওয়া হয়নি']].map(([k,label]) => { const g = open.filter(t => (RANK[t.priority] ? t.priority : '') === k);
-    return `<div class="card"><div class="bar between"><h3>${label}</h3><span class="chip">${g.length} টি</span></div><div class="scroll upbox">${g.length ? `<table><tr><th>তারিখ</th><th>নাম</th><th>কাজ</th><th>অবস্থা</th><th></th></tr>${g.map(t => `<tr><td>${esc(t.date)}</td><td>${esc(nameOf(t.email))}<br><small>${esc(t.team)}</small></td><td>${esc(t.title)}</td><td><span class="tag ${state(t).split(' ')[0]}">${state(t)}</span></td><td>${edit ? `<button data-id="${esc(t.id)}">এডিট</button>` : ''}</td></tr>`).join('')}</table>` : '<p>কোনো কাজ নেই</p>'}</div></div>`; }).join('');
+  const open = data.tasks.filter(t => !['Done','N/A','Cancelled'].includes(t.status));
+  const owners = [...new Set(open.map(t => t.email.toLowerCase()))].sort((x,y) => nameOf(x).localeCompare(nameOf(y)));
+  $('plist').innerHTML = (admin ? '<p class="sub">▲ ▼ চেপে ঠিক করে দিন কোন কাজ আগে হবে। ⤒ চাপলে সবার আগে যাবে।</p>' : '') + (owners.map(e => { const g = inOrder(open.filter(t => t.email.toLowerCase() === e));
+    const move = (t,i) => admin ? `<button data-move="top" data-id="${esc(t.id)}" title="সবার আগে"${i ? '' : ' disabled'}>⤒</button> <button data-move="up" data-id="${esc(t.id)}" title="উপরে"${i ? '' : ' disabled'}>▲</button> <button data-move="down" data-id="${esc(t.id)}" title="নিচে"${i < g.length-1 ? '' : ' disabled'}>▼</button> <button data-id="${esc(t.id)}">এডিট</button>` : (edit ? `<button data-id="${esc(t.id)}">রিপোর্ট</button>` : '');
+    return `<div class="card"><div class="bar between"><h3>${all ? esc(nameOf(e)) + ' <small>' + esc(teamOf(g[0])) + '</small>' : 'আমার কাজের ক্রম'}</h3><span class="chip">${g.length} টি বাকি</span></div><div class="scroll"><table><tr><th>ক্রম</th><th>কাজ</th><th>তারিখ</th><th>অবস্থা</th><th></th></tr>${g.map((t,i) => `<tr><td><b>${i+1}</b></td><td>${esc(t.title)} ${prio(t)}</td><td>${esc(t.date)}</td><td><span class="tag ${state(t).split(' ')[0]}">${state(t)}</span></td><td class="acts">${move(t,i)}</td></tr>`).join('')}</table></div></div>`; }).join('') || '<div class="card"><p>কোনো বাকি কাজ নেই</p></div>');
   const sel = $('person').value;
   const next = data.tasks.filter(t => t.date >= data.today && !['Done','N/A','Cancelled'].includes(t.status) && (!sel || t.email.toLowerCase() === sel) && (!team || teamOf(t) === team))
     .sort((x,y) => x.date.localeCompare(y.date) || (RANK[x.priority] || 9) - (RANK[y.priority] || 9));
@@ -269,8 +272,7 @@ function taskDialog(t) {
   const admin = data.me.access === 'Admin', isNew = !t.id;
   dialog(isNew ? 'নতুন কাজ' : 'কাজের রিপোর্ট',
     field('তারিখ','date',t.date||data.today,'date') + field('কাজ','title',t.title) +
-    pick('Priority','priority',t.priority||'',[['','—'],'High','Medium','Low']) +
-    (admin ? pick('কাকে','email',(t.email||data.me.email).toLowerCase(),data.users.map(u => [u.email.toLowerCase(), u.name])) + pick('টিম','team',t.team||'',['',...data.teams]) : '') +
+    (admin ? pick('Priority','priority',t.priority||'',[['','—'],'High','Medium','Low']) + pick('কাকে','email',(t.email||data.me.email).toLowerCase(),data.users.map(u => [u.email.toLowerCase(), u.name])) + pick('টিম','team',t.team||'',['',...data.teams]) : '') +
     pick('স্ট্যাটাস','status',t.status||'Not Started',STATUS) + field('লিংক / প্রুফ','link',t.link,'url') +
     pick('দেরির কারণ','delayReason',t.delayReason||'',['','Previous step not received','Revision','File / technical issue','Leave / absence','Other work pressure','Waiting for approval','Other']) +
     field('মন্তব্য','remarks',t.remarks),
@@ -295,7 +297,16 @@ $('dlg').onclick = e => { if (e.target === $('dlg')) { const r = $('dlg').getBou
 $('list').addEventListener('toggle', e => { const k = e.target.dataset.e; if (k) e.target.open ? opened.add(k) : opened.delete(k); }, true);
 $('list').onclick = e => { const id = e.target.dataset.id; if (id) taskDialog(data.tasks.find(t => t.id === id)); };
 $('upcoming').onclick = e => { const id = e.target.dataset.id; if (id) taskDialog(data.tasks.find(t => t.id === id)); };
-$('plist').onclick = e => { const id = e.target.dataset.id; if (id) taskDialog(data.tasks.find(t => t.id === id)); };
+$('plist').onclick = e => {
+  const {id, move} = e.target.dataset; if (!id) return;
+  const t = data.tasks.find(x => x.id === id);
+  if (!move) return taskDialog(t);
+  const ids = inOrder(data.tasks.filter(x => !['Done','N/A','Cancelled'].includes(x.status) && x.email.toLowerCase() === t.email.toLowerCase())).map(x => x.id);
+  const i = ids.indexOf(id), j = move === 'top' ? 0 : move === 'up' ? i - 1 : i + 1;
+  ids.splice(i, 1); ids.splice(j, 0, id);
+  $('plist').querySelectorAll('button').forEach(b => b.disabled = true);
+  run('saveOrder', {ids}).then(ok => { if (!ok) show(); });
+};
 $('days').onclick = e => {
   const {id, date} = e.target.dataset;
   if (id) taskDialog(data.tasks.find(t => t.id === id));
@@ -331,6 +342,7 @@ function demoApi(action, p) {
   if (action === 'saveTask') { const t = demo.tasks.find(x => x.id === p.id); const clean = Object.fromEntries(Object.entries(p).filter(([,v]) => v !== undefined));
     if (t) Object.assign(t, clean); else demo.tasks.push({email:demoUser.email, team:demoUser.team, delayReason:'', ...clean, id:'n'+demo.tasks.length}); }
   if (action === 'savePlan') { const u = demo.users.find(x => x.email === p.email); p.items.forEach(it => demo.tasks.push({...it, id:'p'+demo.tasks.length, email:u.email, team:u.team, status:'Not Started', doneDate:'', link:'', delayReason:'', remarks:''})); }
+  if (action === 'saveOrder') p.ids.forEach((id,i) => demo.tasks.find(t => t.id === id).seq = String(i+1));
   if (action === 'deleteUser') demo.users = demo.users.filter(x => x.email !== p.email);
   if (action === 'saveUser') { const u = demo.users.find(x => x.email === p.email); if (u) Object.assign(u,p); else demo.users.push({...p}); }
   const all = demoUser.access !== 'Staff';
