@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossy Glow Team Dashboard</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--pink:#ec1c8c;--pink2:#f472b6;--soft:#fdeaf4;--ink:#1f2a44;--mute:#7a8199;--line:#f3dbe8;--gold:#eab308}
+*{box-sizing:border-box}body{margin:0;font-family:"Hind Siliguri","DM Sans",system-ui,sans-serif;background:linear-gradient(160deg,#fff7fb,#fdf2f8 45%,#fff);background-attachment:fixed;color:var(--ink);min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand img{height:30px;float:left;margin:4px 10px 0 0}.brand{font-weight:800;font-size:19px;letter-spacing:.04em}.brand span{color:var(--pink)}.brand small{display:block;font-size:11px;font-weight:500;color:var(--mute);letter-spacing:0}
+#who{font-size:13px;background:var(--soft);color:var(--pink);padding:6px 12px;border-radius:30px;font-weight:600}#who:empty{display:none}
+main{max-width:1180px;margin:auto;padding:18px}
+nav{display:flex;gap:6px;background:#fff;border:1px solid var(--line);padding:6px;border-radius:40px;width:max-content;max-width:100%;overflow-x:auto;margin-bottom:16px;box-shadow:0 6px 20px rgba(236,28,140,.07)}
+nav button{border:0;background:transparent;border-radius:30px;padding:8px 20px;font-weight:600;color:var(--mute);white-space:nowrap}nav button.on{background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff}
+body.auth header{display:none}body.auth main{max-width:none;min-height:100vh;display:grid;place-items:center}
+#login{width:min(940px,100%);display:grid;grid-template-columns:1.1fr 1fr;background:#fff;border-radius:32px;overflow:hidden;box-shadow:0 40px 90px rgba(236,28,140,.22);animation:rise .6s ease}
+.art{position:relative;overflow:hidden;padding:30px 36px 34px;color:#fff;background:radial-gradient(circle at 85% 8%,#ff7cc0 0,transparent 40%),radial-gradient(circle at 0 100%,#ec1c8c 0,transparent 55%),#3a1240;display:flex;flex-direction:column}
+.art .logo{display:flex;gap:12px;align-items:center;letter-spacing:.12em}.logo span{display:block;font-size:12px;letter-spacing:0;opacity:.8}
+.logo i{background:#fff;border-radius:14px;padding:6px 9px;display:flex}.logo img{height:26px}
+.stage{position:relative;height:290px;margin:10px 0}.orbit{position:absolute;left:50%;top:50%;border:1px dashed rgba(255,255,255,.3);border-radius:50%;translate:-50% -50%;animation:spin 18s linear infinite}
+.o1{width:170px;height:170px}.o2{width:270px;height:270px;animation-duration:30s;animation-direction:reverse}.orbit em{position:absolute;top:-6px;left:50%;width:12px;height:12px;border-radius:50%;background:#ffd34d;box-shadow:0 0 16px 4px #ffd34d}.o2 em{background:#ff8acb;box-shadow:0 0 16px 4px #ff8acb}
+.core{position:absolute;left:50%;top:50%;translate:-50% -50%;width:104px;height:104px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(255,255,255,.12),0 0 60px #ec1c8c}.core img{width:70px}
+.float{position:absolute;display:flex;gap:9px;align-items:center;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);font-size:13px;font-weight:600;animation:float 6s ease-in-out infinite}.float small{display:block;font-weight:400;opacity:.85}
+.f1{left:0;top:24px}.f2{right:0;top:100px;animation-delay:-2s}.f3{left:12px;bottom:6px;animation-delay:-4s}.bars{display:flex!important;gap:4px;align-items:flex-end;height:22px;margin-top:4px}.bars u{width:7px;border-radius:4px;background:#ffd34d;height:40%}.bars u:nth-child(2){height:65%}.bars u:nth-child(3){height:50%}.bars u:nth-child(4){height:82%}.bars u:nth-child(5){height:100%}
+.art h1{margin:auto 0 8px;font-size:30px;line-height:1.4}.art mark{background:linear-gradient(90deg,#ffd34d,#ff9ad2);-webkit-background-clip:text;background-clip:text;color:transparent}.art p{margin:0;opacity:.85;font-size:14px}
+.side{padding:48px 40px;display:flex;flex-direction:column;justify-content:center;text-align:center}.side h2{margin:8px 0 4px;font-size:28px}.sub,.note{color:var(--mute);font-size:14px}.note{font-size:12px;margin-top:24px}
+.spark{margin:auto;padding:14px 18px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 34px rgba(236,28,140,.22)}.spark img{display:block;height:40px}
+#gbtn{display:flex;justify-content:center;margin-top:10px}.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:220px;overflow:auto;padding:3px}.roles button{display:flex;align-items:center;gap:10px;padding:10px;font-weight:700;border-radius:18px;text-align:left;line-height:1.2;overflow-wrap:anywhere}.roles button small{display:block;font-weight:500;color:var(--mute);font-size:11px}.roles .av{width:34px;height:34px;font-size:14px;flex:none}.roles button:hover{border-color:var(--pink);background:var(--soft)}
+@keyframes spin{to{rotate:360deg}}@keyframes float{50%{transform:translateY(-18px)}}@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@media(max-width:760px){#login{grid-template-columns:1fr;border-radius:24px}.art{padding:22px 18px}.art h1{font-size:23px}.side{padding:28px 18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.Cancelled{background:#ede9f2;color:#6b5b7b;text-decoration:line-through}.danger{color:#b91c1c;border-color:#fecaca}
+.dhead{display:flex;justify-content:space-between;align-items:start;gap:10px}.x{border:0;padding:4px 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 10px 30px rgba(236,28,140,.07)}
+h3{margin:0 0 12px;font-size:16px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.bar.between{justify-content:space-between;align-items:center}
+label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;outline-color:var(--pink)}
+input,select,button{font:inherit;color:var(--ink);padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;outline-color:var(--pink)}
+button{cursor:pointer;transition:transform .12s,box-shadow .12s}button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(236,28,140,.16)}
+button.p{background:linear-gradient(135deg,var(--pink),var(--pink2));border-color:transparent;color:#fff;font-weight:600}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#ec1c8c,#f472b6 70%,#fbb6d9);color:#fff;border-radius:24px;padding:22px 26px;margin-bottom:16px}
+.hero h2{margin:0;font-size:22px}.hero p{margin:4px 0 0;opacity:.92;font-size:14px}
+.ring{--p:0;width:96px;height:96px;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.3) 0);display:grid;place-items:center}
+.ring b{width:74px;height:74px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-size:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.kpis .card{margin:0;color:var(--mute);font-size:13px;border-top:4px solid var(--c)}.kpis strong{display:block;font-size:30px;color:var(--ink)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #f8e8f1;padding:11px 10px;text-align:left;vertical-align:middle}th{color:var(--mute);font-size:12px;white-space:nowrap;background:#fff8fc}
+tbody tr:hover td{background:#fff8fc}
+.tag{padding:4px 11px;border-radius:30px;font-size:12px;font-weight:600;white-space:nowrap;background:#eef0f6}
+.Done{background:#dcfce7;color:#15803d}.Overdue{background:#fee2e2;color:#b91c1c}.In{background:#fef3c7;color:#92600a}
+.meter{background:var(--soft);border-radius:8px;height:8px;width:120px}.meter i{display:block;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--pink),var(--pink2))}
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.member{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.member.off{opacity:.5}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.day{border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:130px}
+.day header{all:unset;display:flex;justify-content:space-between;font-weight:700}.day.today{border:2px solid var(--pink)}.day.fri{background:#fff6fa}
+.job{background:#fff8fc;border-radius:12px;padding:8px;font-size:13px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.job button,.day>button{padding:5px 10px;font-size:12px}.day>button{margin-top:auto;border-style:dashed;color:var(--pink)}.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--gold));color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
+.chip{display:inline-block;background:var(--soft);color:var(--pink);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;margin-right:4px}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;display:none;z-index:9}
+dialog{border:0;border-radius:22px;padding:22px;width:min(460px,94vw);box-shadow:0 30px 70px rgba(31,42,68,.25)}dialog::backdrop{background:rgba(31,42,68,.4);backdrop-filter:blur(3px)}dialog label{margin-bottom:10px}
+[hidden]{display:none!important}
+@media(max-width:600px){main{padding:10px}.bar label{flex:1 1 140px}}
+</style>
+</head>
+<body class="auth">
+<header><div class="brand"><img src="data:image/png;base64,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" alt=""><span>GLOSSY</span> GLOW<small>Team Dashboard</small></div><span><span id="who"></span> <button id="out" hidden>লগআউট</button></span></header>
+<main>
+<div id="login">
+ <section class="art">
+  <div class="logo"><i><img src="data:image/png;base64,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" alt="Glossy Glow"></i><div><b>GLOSSY GLOW</b><span>Team Dashboard</span></div></div>
+  <div class="stage" aria-hidden="true"><div class="orbit o1"><em></em></div><div class="orbit o2"><em></em></div><div class="core"><img src="data:image/png;base64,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" alt=""></div>
+   <div class="float f1">🎬 <span>Reel edit<small>Done ✓</small></span></div><div class="float f2">📸 <span>Product shoot<small>চলছে…</small></span></div><div class="float f3">📈 <span>আজকের অগ্রগতি<small class="bars"><u></u><u></u><u></u><u></u><u></u></small></span></div></div>
+  <h1>আজকের কাজ,<br><mark>আজকেই রিপোর্ট।</mark></h1><p>পুরো টিমের প্ল্যান, অগ্রগতি আর রিপোর্ট এক জায়গায়।</p>
+ </section>
+ <section class="side"><div class="spark"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEEAAAAmCAIAAAAUZGHwAAANdUlEQVR4XtVZe3Bc1Xk/33fuY196r2zJlh/CRrIKBhswtiMcAoRnk7oBSpv+4dI0HcJ0BhJKoCED5dGkM0mTZsZt6bSUGWgoTUhNA6SlPGNXwS7YYINN5KcsbEmWrOeudvfevfecr/OduyutXpj8l3y6o5HOXp1zft/j9z0ERCR+wwV/w+/P8gkwaCJ9DluROvc7s4SISOlzaFDzO+f0FPi4N/gcAQhCCBr3wmOj4ZFRdTpDmaJAgLqY1VorV9db59VCwuZ3tBbA8vE34001gWT1UaDDk+Pq+Fh4ZEQP5qmoRNzGliq7vcFur8fFSd6t4hrzyoIYImygKewe9n58yH/1RNgzIQLWHPEtSxcF17Y60u71rfFb1sjlNUICaYpgzyulT4nUQC7/k+7iq8fD94coH5RfJhJEILQEWJxyr2pN3drhXr4ELEl87PzbzoeB+AsAdF/Wf2q//8MPwsGcFkDG7/gAADIYAAAVWRpQg1hS5XzposTtF2JDnLQGnMdLSWmQqPNB/vFDhX/5QA2NClDGo83lWGvaqEjxcYQaJNQk4jetrrpjvd3RQIyOv2bJHAwRAAHhgTPZb+3M7eoFAVLwLUGDRlJIIYIGQBJS82MRWIpRFSy0rmipfaTTuSBNQkTeMiUMADE4Opq5e5fVNQygfNdXUgllgo1NC0IQigB1aJRka7C1kIqkvKix+r4NsetWlkDMhDETQwSARLD7VO6h17wPBotogeArokAByEEGFKJWqJHYAlIzQqkYVcFBTZBorqr+3tX2lhaSMAUjskCwt39420s4VEyEkkj7dqDYgiCmOQNABAiBwSAFWUrYClELYa1IVd17efyWNWThLGvMwMDGAgj2n5n4i9fCdweZtJSQ7P6gCbVt2emk3VojlrqEgRjMUs+EHigInwhRCVAoCCV7V0O8+h9vtDtbGLjEEoCDQ6Nbn1NZH0HKkHWvJQmtJKJMp6w1DbiqnlypR3LFo4Nhz4jIhsZ9kfWKEErAldU13+hMfr6djVwRGxUYOJpInRyf+FaX99IxAShDslgfQBbIDc2xbWvdq5ZjY2LaPSa8YG+//+8fBq/3qAlfo1CAiKxX2VJd+69b7Y40B7GFerQwcuOz6sS4kBA5DwiBiLK9Pv7lde4Nq3FRxbZeGBwaKjz7vv/iET3mRZES2GyN1KVLa76xxdq8tNIUZQwMQFMmyD/9QeaxLuObJnJBQDoW23Zh8svrZGOCyaoiVbAyDPUFLxz1H9vp94wpiUQoJAqtnc5ltU9+HmpdABj/s5e9H384BUCAsBwn8fsdsW92Yn3M8HLlvrwz+cp//Xjmb94qfjikEYgEEthKpG5fl/jqRmhOGXbkyCiFHYcBYnhyIv+jbvZ7MOsAmE4k77yk6p6NsiHOLsFL0w8D50XhbG2Lb79RrlnECEEI5hUodp3KPb5P+Krw08Pejm7esBy+4DrxO9YnvncN1sUo1BHhTj8AnGosiN3UVv3QlfbaxaBJkpAAAsF/oyd8f7DMAZV5moQe9/w3e8Ojo3wLVgpCzI597vzE7WvBRg4VibMJAThqSXDIWpuWJh++ElfWAfOiAMXckN/+jjo+RtniNIEiCAtjXzg/+WBnlBbBwrn5BJAXSVPsM631j15Tc+XquO3YRUJFYe+E9/Jx3TtBkUaEsKaSiz5b8F45Oe3rQsiLGt3b2iHllAAsIKw2ZI9yPtsaP3xxYfs7etxjlSOIQGfuf6PuuVu8/zpWfLVHWCgUyZW1qYe2MABDVgsmdRO2RGRvbrEubFQfZWikoLUmL8S6GNTFpuqkMoaQVM+4PjbKgQMGX5Vjb15iX7qYy4o5eSWqF0qcGFEEkbAo+afr1IFB/7+PEyn+FCHY05d/+v2a7187vOlJyoXgSA6tdIJCtsAsABwVmj10ej3yq7htXdA4I9tE+a7Sl6gQBt2jNOaX1gGslir3siauVuYUfBEFg0SwJT8W8mNL1pxrJf98Ey6rLt3D/G320f8lL6z+zmcFCGxOuTeunnatyiRIJirMVtOPheDwEbNzc4Viy3YoKj0wyRrlnMAejvUxa0VVJQtFYhQg9FDef7NX9WWERJAgLL49VjuyrcFqa0jetWHy4V1Mi8YU4KvsV1+pe/62wrOHyAtlc2quF7FhQ13sHvZ/3gOBIcSSzC4tAAEb4nZni7WiNipSShgo0HqkIKI6g5eRObHK5R1m1d3m17Avk/+3Q8EvTkcHGRIwH8Qw9rm21INXONef5+84TIEpJRCKXafzTx2o2X594ZlD8xqBQXhhcc+pycd2AsnInaMKpKS76LdolUT89zqS926Sq+oqYlqRKHCVUnoJAF1LOJL/bmq1QtiREJjv2SgRChKkhae9n3QLL0x8bWPwf/3qxBj/UeRRf7nT+fTy5D2XLxDK7J4YOVIAYk7JyMqMMABnSd2XpXFOfxU9EAhOTGUhTVzKhwv3KNMKKiuLISEzjwTvZ8eCvQPJr2+GardUkyJQPszc9wZfkfPgAk0VlclmVpnNFS1BSKxrZYLeJOEZGDh0qp0SBBIi0DTmMa/PTMzTEuhoOwgJon35Z42BxpBQi8J3dtu/1RC7YRVKRhUFRrHro9wT7/EmZWqfIUSyqKxCyPV4GO0vhAJ+NJStwCHJ31zJ+jJSjmlHysXJsiexvVTWVwNZq61ublgzvTQmnE8t5TIBo4RojMyZUgfvDNDZvDhb8B5/L3nvpqDrlO7PTnlU7ru73c+ssFbXz/YoEMKW2J52bu6QGrnOjLYlJgwazgcHz+rxAhksSIJThGkeTXgYs1IuKDx/OHvfG6IYdWpCpGPJr6yvuntjxKSVCpu7MiV6tDB22w59YCiKgZr/vFWdLWTv+h8qKj7IVM3udefVPb21RHHnalwj8f6je/Lbb4WnxrQJTtQiddfGxJ2XYporxZI5IGHZF6axOcERClqDDkdzxd294YkRDqaZKYIT81wJtSDyXzmhz+Q0+zXDnvyrrti1rbEbVvFFIo8iEbzZW3jywJRlZsmMjZUmpdVHE/7Pe1XvGNd9Uc1Z7crWWg42I+WajwjTCeeyJu4UgDRoJck7OOi/dDRq82dF4Yzy3RAFSFD9k4UfHtRn84aKSIMI9p1RfZnUY1fadQn2byYxJfPF4K9/Ee4bAEQKTS86n5SaXYDi7r7izl7BtxKEJEDbHfXy/Dphly4/xUVcojrXriJbquhtEjTsec996L94OGpi51ojQmI8G0hR7gdvhwfPlmggSjMdaayPY3Mq+cgV0+4IAoYL/t2vqJPjIGVUt07pyGiMgyEaqRT39HlPHaD+DMdouft11jdbK2un4rDsSwjCkc4lTe51rUpypWtpLTWp7uH893f7Lx8z/T9ExuUjleazQy68mSsL4eSjXd7zh3Uh4OuA4DQFwv1CG9S4FGr3Dy6Ib23jUyWEQhQt4R0ZznzpheC9gahuZR0FKtqTVKkUD/YNFL67R+/plyQsrW2hbU2x9rR7VSssMmObypgudSGavF0nh+95mYYmbQ3S1M/scC3VsW0Xx/5wrWxKzXZfRcH+M/kfvFPc+ZH2ApPpjesrstrr6350s1xSzQW2RDWUG7n2Gd2f4VDRhic0YTqeuOPS+BcvwKaq6Z1J6JG8/9PDhSf26yNjhoq4DgAisNH92sbYVzaIGneqlZvdi1LGzz5zIPPtXW6RcOpTkyTlqnrn6lZr3WJcUiVsSROe6pkovnU6eOs0F9tGlaUeiARZWPvEb7vXn8f1Urml9l87MfbFHYYODcub7+w6jQl3yzKrvRGqHSqE4YnxYM9pdWSk3E4au3IskP07be79ndienmriprm1JMYt9VAu9w9vF/9+LwphmsDotOk8ICzJugy10KxPMzIrl1VGx0KI1COfTvzxxcLlrBxtzmEDkP/nd3MPvGkGAvwmkzhPsirTdlQCRBMs7ksEe6UBcPmSxANbrM5ls+YaUz1Q5FkcTbgombpzQwGg8E/7mDHZ6GgKJ0NjWkPATSmb1rQWQKZiikZdJtukvtmZ2HZRJQDe25QYiT9Zj57yHt7FMWWBMnM9bgWi2qE0BUPmj9I6N49aK7ysyb2/075iuZmfzvDoeed8RvUZ33vul/nte3Vflu+JyI6iOYiZ38wcquQ6ppUEIi1ANKWSD3wq/rttIjZtgSkpzT9DKu44nHtwZzgyyQQoQYPgyZTRhFFKpHk+h6sMSzhXLU99fZNzSdO8o74F5q0U3UgE+4cKf/eu//rJMB9oIASSPLcolam8oxk3AAG6tn3Taueey6w1DRxJ880qo9wcBbQ6Ppb72z3ez5jKtDEwOyUgIzFZgAA0Iq6qTf7R2vit7TIdX6g+WHjuXZ4287TnvTOFF475u7mWhnyAZqobVSQYt7C11t68zLl5jbVuMcQsZiHjAB8jUbFEoQ5/edZ78Ujx7dPBsVE9lEPWjwTbwiVV9tpFztUr3GuWyyVVpa7wV5gZV0iU10rj+0wx7M+q/kk9nIdiADELG5PYlMTmKqxyTOM7/fI5ZcbOgdJDOZUtksc9DCZtrI9DXYz5wMSF8bAFtbKwHRZAMq/wmARKUH8lqfxfxGyJkjee+x8anwjDr7l8gv9l/drL/wMjR5bWa4EoFAAAAABJRU5ErkJggg==" alt="Glossy Glow"></div><h2>স্বাগতম</h2><p class="sub">আপনার অফিসে যোগ করা Gmail দিয়ে লগইন করুন</p><div id="gbtn"></div><div id="demo" hidden><p class="sub">ডেমো মোড (নমুনা ডাটা), একটি রোল বেছে নিন</p><div class="roles"></div></div><p class="note">তালিকায় আপনার Gmail না থাকলে Admin-কে জানান।</p></section>
+</div>
+<div id="app" hidden>
+ <nav id="nav"><button data-v="dash" class="on">ড্যাশবোর্ড</button><button data-v="plan">৩০ দিনের প্ল্যান</button><button data-v="tasks">কাজ ও রিপোর্ট</button><button data-v="team" id="teamTab">টিম মেম্বার</button></nav>
+ <div class="hero" data-view="dash tasks"><div><h2 id="hello"></h2><p id="range"></p></div><div class="ring" id="ring"><b></b></div></div>
+ <div class="card bar" data-view="dash tasks">
+  <label>রিপোর্ট<select id="mode"><option value="day">দৈনিক</option><option value="week">সাপ্তাহিক (শনি–শুক্র)</option><option value="month" selected>মাসিক</option><option value="year">বার্ষিক (১২ মাস)</option></select></label>
+  <label>তারিখ<input type="date" id="date"></label>
+  <label id="pl">ব্যক্তি<select id="person"></select></label>
+  <button id="csv">Excel (CSV) ডাউনলোড</button><button id="reload">রিফ্রেশ</button><button class="p" id="add">+ নতুন কাজ</button>
+ </div>
+ <div class="kpis" id="kpis" data-view="dash"></div>
+ <div class="card" data-view="dash"><h3 id="sumTitle">কে কতটুকু করেছে</h3><div class="scroll"><table id="summary"></table></div></div>
+ <div data-view="dash"><div class="card" id="monthsCard"><h3>মাস অনুযায়ী</h3><div class="scroll"><table id="months"></table></div></div></div>
+ <div class="card" data-view="tasks"><h3>কাজের তালিকা</h3><div class="scroll"><table id="list"></table></div></div>
+ <div class="card" data-view="plan">
+  <div class="bar between"><div class="bar"><label>মাস<input type="month" id="pmonth"></label><label id="ppl">কার প্ল্যান<select id="pperson"></select></label></div><button class="p" id="bulk">+ পুরো মাসের প্ল্যান দিন</button></div>
+  <p id="psum"></p><div class="days" id="days"></div>
+ </div>
+ <div class="card" id="usersCard" data-view="team"><div class="bar between"><h3>টিম মেম্বার <span class="chip" id="count"></span></h3><button class="p" id="addUser">+ নতুন মেম্বার</button></div><p></p><div class="members" id="users"></div></div>
+</div>
+</main>
+<dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+<div id="msg"></div>
+<script>
+// ===== সেটআপ: এই দুটো মান বসান। খালি থাকলে ডেমো মোড চলবে =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbyUshyOZa8Uz4TLwUJstms8fMlg39ASX-g1GX9YBy2cXN5c591PRZMVTJveNd2073w3/exec';
+const CLIENT_ID = '172289865606-5r5udous9gn0b42sih0qcgou84ike10h.apps.googleusercontent.com';
+// ============================================================
+const $ = id => document.getElementById(id);
+const STATUS = ['Not Started','In Progress','Done','N/A','Cancelled'];
+let token = '', data = null, view = 'dash', newFor = {};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = d => d.toISOString().slice(0,10);
+const utc = s => new Date(s + 'T00:00:00Z');
+const toast = t => { const m=$('msg'); m.textContent=t; m.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>m.style.display='none',4000); };
+
+async function api(action, payload) {
+  if (!API_URL) return demoApi(action, payload);
+  const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({token, action, payload})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+}
+async function run(action, payload) {
+  try { toast('অপেক্ষা করুন…'); data = await api(action, payload); $('msg').style.display='none'; show(); return true; }
+  catch (e) { toast(e.message); return false; }
+}
+
+function period() {
+  const m = $('mode').value, d = utc($('date').value || data.today);
+  let a = new Date(d), b = new Date(d);
+  if (m === 'week') { a.setUTCDate(d.getUTCDate() - (d.getUTCDay()+1)%7); b = new Date(a); b.setUTCDate(a.getUTCDate()+6); }
+  if (m === 'month') { a = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)); b = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 0)); }
+  // বার্ষিক: বাছাই করা মাসে শেষ হওয়া ১২ মাস
+  if (m === 'year') { a = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()-11, 1)); b = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 0)); }
+  return [iso(a), iso(b)];
+}
+const state = t => ['Done','N/A','Cancelled'].includes(t.status) ? t.status : t.date < data.today ? 'Overdue' : t.status==='In Progress' ? 'In Progress' : 'Pending';
+function stats(list) {
+  const c = {total:0, Done:0, 'In Progress':0, Pending:0, Overdue:0};
+  list.forEach(t => { const s = state(t); if (s !== 'N/A' && s !== 'Cancelled') { c.total++; c[s]++; } });
+  c.pct = c.total ? Math.round(c.Done*100/c.total) : 0;
+  return c;
+}
+const nameOf = e => (data.users.find(u => u.email.toLowerCase() === e.toLowerCase()) || {}).name || e;
+const statCells = c => `<td>${c.total}</td><td>${c.Done}</td><td>${c['In Progress']}</td><td>${c.Pending}</td><td>${c.Overdue}</td><td>${c.pct}%<div class="meter"><i style="width:${c.pct}%"></i></div></td>`;
+const statHead = first => `<tr><th>${first}</th><th>মোট</th><th>Done</th><th>চলছে</th><th>বাকি</th><th>Overdue</th><th>অগ্রগতি</th></tr>`;
+function filtered() {
+  const [a,b] = period(), p = $('person').value;
+  return data.tasks.filter(t => t.date >= a && t.date <= b && (!p || t.email === p)).sort((x,y) => x.date.localeCompare(y.date));
+}
+
+function showPlan() {
+  const me = data.me, staff = me.access === 'Staff', edit = staff || me.access === 'Admin';
+  if (!$('pmonth').value) $('pmonth').value = data.today.slice(0,7);
+  const people = staff ? [me] : data.users.filter(u => u.active !== 'no' && u.access === 'Staff');
+  const old = $('pperson').value;
+  $('pperson').innerHTML = people.map(u => `<option value="${esc(u.email.toLowerCase())}">${esc(u.name)} ${esc(u.team)}</option>`).join('');
+  if (people.some(u => u.email.toLowerCase() === old)) $('pperson').value = old;
+  $('ppl').hidden = staff; $('bulk').hidden = !edit || !people.length;
+  const email = $('pperson').value, month = $('pmonth').value;
+  const mine = data.tasks.filter(t => t.email.toLowerCase() === email && t.date.startsWith(month));
+  const c = stats(mine);
+  $('psum').innerHTML = `<span class="chip">মোট ${c.total}</span><span class="chip">Done ${c.Done}</span><span class="chip">Overdue ${c.Overdue}</span><span class="chip">${c.pct}%</span>`;
+  const [y,m] = month.split('-').map(Number), n = new Date(Date.UTC(y,m,0)).getUTCDate();
+  const wd = ['রবি','সোম','মঙ্গল','বুধ','বৃহস্পতি','শুক্র','শনি'];
+  $('days').innerHTML = Array.from({length:n}, (_,i) => {
+    const d = month + '-' + String(i+1).padStart(2,'0'), w = utc(d).getUTCDay();
+    return `<div class="day ${d===data.today?'today':''} ${w===5?'fri':''}"><header><span>${i+1}</span><small>${wd[w]}</small></header>` +
+      mine.filter(t => t.date === d).map(t => `<div class="job"><span>${esc(t.title)}</span><div><span class="tag ${state(t).split(' ')[0]}">${state(t)}</span> ${edit ? `<button data-id="${esc(t.id)}">রিপোর্ট দিন</button>` : ''}</div></div>`).join('') +
+      (edit && email ? `<button data-date="${d}">+ কাজ</button>` : '') + '</div>';
+  }).join('');
+}
+function bulkDialog() {
+  const month = $('pmonth').value, email = $('pperson').value;
+  dialog('পুরো মাসের প্ল্যান (' + month + ')',
+    '<label>প্রতি লাইনে: দিন, তারপর কাজ। একই দিনে একাধিক লাইন দেওয়া যাবে।<textarea name="text" rows="12" required placeholder="1 Cleanser reel edit&#10;2 Serum video edit&#10;3 Sunscreen post"></textarea></label>',
+    v => {
+      const lines = v.text.split('\n').map(x => x.trim()).filter(Boolean), items = [], last = new Date(Date.UTC(+month.slice(0,4), +month.slice(5), 0)).getUTCDate();
+      for (const line of lines) {
+        const x = line.replace(/[০-৯]/g, ch => '০১২৩৪৫৬৭৮৯'.indexOf(ch)).match(/^(\d{1,2})(?:[\s.)\-:,]+)(.+)$/);
+        if (!x || +x[1] < 1 || +x[1] > last) { toast('এই লাইনটি ঠিক করুন: ' + line); return false; }
+        items.push({date: month + '-' + x[1].padStart(2,'0'), title: x[2].trim()});
+      }
+      return run('savePlan', {email, items});
+    });
+}
+
+function show() {
+  const me = data.me, all = me.access !== 'Staff', admin = me.access === 'Admin', edit = admin || me.access === 'Staff';
+  $('login').hidden = true; document.body.classList.remove('auth'); $('app').hidden = false; $('out').hidden = false;
+  $('who').textContent = me.name + ' (' + me.access + ')';
+  if (!$('date').value) $('date').value = data.today;
+  const cur = $('person').value;
+  $('person').innerHTML = '<option value="">সবাই</option>' + data.users.map(u => `<option value="${esc(u.email.toLowerCase())}">${esc(u.name)} ${esc(u.team)}</option>`).join('');
+  $('person').value = cur;
+  $('pl').hidden = !all; $('add').hidden = !edit; $('teamTab').hidden = !admin; if (!admin && view === 'team') view = 'dash';
+  document.querySelectorAll('[data-view]').forEach(el => el.hidden = !el.dataset.view.split(' ').includes(view));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  $('hello').textContent = 'স্বাগতম, ' + me.name;
+  showPlan();
+  const [a,b] = period(), list = filtered(), s = stats(list);
+  $('range').textContent = 'সময়: ' + a + ' থেকে ' + b;
+  $('ring').style.setProperty('--p', s.pct); $('ring').firstElementChild.textContent = s.pct + '%';
+  $('kpis').innerHTML = [['মোট কাজ',s.total,'#1f2a44'],['Done',s.Done,'#22c55e'],['চলছে',s['In Progress'],'#eab308'],['বাকি',s.Pending,'#f472b6'],['Overdue',s.Overdue,'#ef4444']].map(k => `<div class="card" style="--c:${k[2]}">${k[0]}<strong>${k[1]}</strong></div>`).join('');
+  $('sumTitle').textContent = all ? 'কে কতটুকু করেছে' : 'আমার হিসাব';
+  const people = [...new Set(list.map(t => t.email))];
+  $('summary').innerHTML = statHead('নাম') + people.map(e => `<tr><td>${esc(nameOf(e))}</td>${statCells(stats(list.filter(t => t.email===e)))}</tr>`).join('');
+  $('monthsCard').hidden = $('mode').value !== 'year';
+  const months = []; for (let d = utc(a); iso(d) <= b; d.setUTCMonth(d.getUTCMonth()+1)) months.push(iso(d).slice(0,7));
+  $('months').innerHTML = statHead('মাস') + months.map(m => `<tr><td>${m}</td>${statCells(stats(list.filter(t => t.date.startsWith(m))))}</tr>`).join('');
+  $('list').innerHTML = '<tr><th>তারিখ</th><th>নাম</th><th>কাজ</th><th>অবস্থা</th><th>লিংক</th><th>দেরির কারণ / মন্তব্য</th><th></th></tr>' +
+    (list.map(t => `<tr><td>${esc(t.date)}</td><td>${esc(nameOf(t.email))}<br><small>${esc(t.team)}</small></td><td>${esc(t.title)}</td><td><span class="tag ${state(t).split(' ')[0]}">${state(t)}</span></td><td>${/^https?:\/\//i.test(t.link) ? `<a href="${esc(t.link)}" target="_blank" rel="noopener">দেখুন</a>` : ''}</td><td>${esc([t.delayReason,t.remarks].filter(Boolean).join(' · '))}</td><td>${edit ? `<button data-id="${esc(t.id)}">রিপোর্ট</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">এই সময়ে কোনো কাজ নেই</td></tr>');
+  $('count').textContent = data.users.filter(u => u.active !== 'no').length + ' জন চালু';
+  $('users').innerHTML = data.users.map((u,i) => `<div class="member ${u.active === 'no' ? 'off' : ''}"><div class="av">${esc((u.name || u.email).charAt(0).toUpperCase())}</div><b>${esc(u.name || u.email)}</b><small>${esc(u.email)}</small><div><span class="chip">${esc(u.access)}</span>${u.team ? `<span class="chip">${esc(u.team)}</span>` : ''}${u.active === 'no' ? '<span class="chip">বন্ধ</span>' : ''}</div><button data-u="${i}">এডিট</button></div>`).join('');
+}
+
+const field = (label, name, value, type='text', off=false) => `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${off?'disabled':''}></label>`;
+const pick = (label, name, value, opts, off=false) => `<label>${label}<select name="${name}" ${off?'disabled':''}>${opts.map(o => { const [v,t] = Array.isArray(o)?o:[o,o||'—']; return `<option value="${esc(v)}" ${v===value?'selected':''}>${esc(t)}</option>`; }).join('')}</select></label>`;
+function dialog(title, html, save, extra) {
+  $('form').innerHTML = `<div class="dhead"><h3>${title}</h3><button type="button" class="x" data-close aria-label="বন্ধ">✕</button></div>${html}<div class="bar"><button class="p" value="ok">সেভ</button>${extra ? `<button type="button" id="extra">${extra[0]}</button>` : ''}<button type="button" data-close>বন্ধ করুন</button></div>`;
+  $('form').querySelectorAll('[data-close]').forEach(x => x.onclick = () => $('dlg').close());
+  if (extra) $('extra').onclick = extra[1];
+  $('form').onsubmit = async ev => {
+    ev.preventDefault();
+    if (await save(Object.fromEntries(new FormData($('form'))))) $('dlg').close();
+  };
+  if (!$('dlg').open) $('dlg').showModal();
+}
+function cancelDialog(t) {
+  dialog('কাজ বাতিল করে অন্য কাজ',
+    `<p class="sub">বাতিল হবে: <b>${esc(t.title)}</b> (${esc(t.date)})</p>` +
+    field('বাতিলের কারণ','remarks','').replace('<input','<input required') +
+    field('এর বদলে কোন কাজ করবেন? (না থাকলে খালি রাখুন)','title','') + field('নতুন কাজের তারিখ','date',t.date,'date'),
+    async v => {
+      if (!v.remarks.trim()) { toast('বাতিলের কারণ লিখুন'); return false; }
+      if (!await run('saveTask', {id:t.id, status:'Cancelled', remarks:v.remarks.trim()})) return false;
+      if (!v.title.trim()) return true;
+      return run('saveTask', {date:v.date || t.date, title:v.title.trim(), email:t.email.toLowerCase(), team:t.team, status:'Not Started'});
+    });
+}
+function taskDialog(t) {
+  const admin = data.me.access === 'Admin', isNew = !t.id, lock = !admin && !isNew;
+  dialog(isNew ? 'নতুন কাজ' : 'কাজের রিপোর্ট',
+    field('তারিখ','date',t.date||data.today,'date',lock) + field('কাজ','title',t.title,'text',lock) +
+    (admin ? pick('কাকে','email',(t.email||data.me.email).toLowerCase(),data.users.map(u => [u.email.toLowerCase(), u.name])) + pick('টিম','team',t.team||'',['',...data.teams]) : '') +
+    pick('স্ট্যাটাস','status',t.status||'Not Started',STATUS) + field('লিংক / প্রুফ','link',t.link,'url') +
+    pick('দেরির কারণ','delayReason',t.delayReason||'',['','Previous step not received','Revision','File / technical issue','Leave / absence','Other work pressure','Waiting for approval','Other']) +
+    field('মন্তব্য','remarks',t.remarks),
+    v => run('saveTask', {...v, id:t.id}),
+    !isNew && t.status !== 'Cancelled' ? ['কাজ বাতিল / বদল', () => cancelDialog(t)] : null);
+}
+function removeDialog(u) {
+  dialog('মেম্বার মুছবেন?', `<p><b>${esc(u.name)}</b> (${esc(u.email)}) তালিকা থেকে মুছে যাবে এবং আর লগইন করতে পারবে না। তার পুরনো কাজের রিপোর্ট থেকে যাবে, নামের জায়গায় ইমেইল দেখাবে।</p>`,
+    () => run('deleteUser', {email:u.email}));
+  $('form').querySelector('[value=ok]').textContent = 'হ্যাঁ, মুছুন';
+}
+function userDialog(u) {
+  dialog(u.email ? 'মেম্বার এডিট' : 'নতুন মেম্বার যোগ', field('Gmail','email',u.email,'email',!!u.email).replace('<input','<input required') + field('নাম','name',u.name) +
+    pick('রোল (কী দেখতে পাবে)','access',u.access||'Staff',[['Staff','Staff: শুধু নিজের কাজ'],['Admin','Admin: সব দেখা ও এডিট'],['HR','HR: সব দেখা'],['MD','MD: সব দেখা']]) +
+    `<label>টিম / পদ (তালিকা থেকে বাছুন বা নতুন লিখুন)<input name="team" list="teamList" value="${esc(u.team)}"><datalist id="teamList">${data.teams.map(t => `<option value="${esc(t)}">`).join('')}</datalist></label>` +
+    pick('অ্যাকাউন্ট','active',u.active||'yes',[['yes','চালু'],['no','বন্ধ']]),
+    v => run('saveUser', {...v, email:(u.email||v.email).toLowerCase().trim(), name:v.name.trim() || u.email || v.email, team:v.team.trim()}),
+    u.email && u.email.toLowerCase() !== data.me.email.toLowerCase() ? ['<span class="danger">🗑 মেম্বার মুছুন</span>', () => removeDialog(u)] : null);
+}
+
+$('dlg').onclick = e => { if (e.target === $('dlg')) { const r = $('dlg').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $('dlg').close(); } };
+$('list').onclick = e => { const id = e.target.dataset.id; if (id) taskDialog(data.tasks.find(t => t.id === id)); };
+$('days').onclick = e => {
+  const {id, date} = e.target.dataset;
+  if (id) taskDialog(data.tasks.find(t => t.id === id));
+  if (date) { const u = data.users.find(u => u.email.toLowerCase() === $('pperson').value) || data.me; newFor = {date, email:u.email.toLowerCase(), team:u.team}; taskDialog(newFor); }
+};
+$('bulk').onclick = bulkDialog; $('pmonth').onchange = show; $('pperson').onchange = show;
+$('nav').onclick = e => { if (e.target.dataset.v) { view = e.target.dataset.v; show(); } };
+$('users').onclick = e => { const i = e.target.dataset.u; if (i !== undefined) userDialog(data.users[i]); };
+$('add').onclick = () => taskDialog({});
+$('addUser').onclick = () => userDialog({});
+['mode','date','person'].forEach(i => $(i).onchange = show);
+$('reload').onclick = () => run('load');
+$('csv').onclick = () => {
+  const q = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g,'""') + '"'; };
+  const out = [['তারিখ','নাম','টিম','কাজ','অবস্থা','শেষের তারিখ','লিংক','দেরির কারণ','মন্তব্য'], ...filtered().map(t => [t.date,nameOf(t.email),t.team,t.title,state(t),t.doneDate,t.link,t.delayReason,t.remarks])].map(r => r.map(q).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿'+out], {type:'text/csv'})); a.download = 'report-' + period().join('_') + '.csv'; a.click();
+};
+
+// ডেমো মোড: নমুনা ডাটা, কিছু সেভ হয় না
+let demoUser, demo;
+function demoApi(action, p) {
+  const mk = (email,name,access,team) => ({email,name,access,team,active:'yes'});
+  demo = demo || (() => {
+    const users = [mk('admin@demo.test','Admin','Admin',''), mk('hr@demo.test','HR','HR',''), mk('md@demo.test','MD','MD',''), mk('editor@demo.test','Video Editor','Staff','Video Editor'), mk('seo@demo.test','SEO','Staff','SEO')];
+    const today = iso(new Date()), tasks = [];
+    for (let i=-40;i<10;i++) { const d = utc(today); d.setUTCDate(d.getUTCDate()+i);
+      users.slice(3).forEach((u,j) => tasks.push({id:i+'-'+j, date:iso(d), email:u.email, team:u.team, title:'নমুনা কাজ '+(i+41), status:(i<0 && (i+j)%4) ? 'Done' : 'Not Started', doneDate:'', link:'', delayReason:'', remarks:''})); }
+    return {users, tasks, today};
+  })();
+  if (action === 'saveTask') { const t = demo.tasks.find(x => x.id === p.id); const clean = Object.fromEntries(Object.entries(p).filter(([,v]) => v !== undefined));
+    if (t) Object.assign(t, clean); else demo.tasks.push({email:demoUser.email, team:demoUser.team, delayReason:'', ...clean, id:'n'+demo.tasks.length}); }
+  if (action === 'savePlan') { const u = demo.users.find(x => x.email === p.email); p.items.forEach(it => demo.tasks.push({...it, id:'p'+demo.tasks.length, email:u.email, team:u.team, status:'Not Started', doneDate:'', link:'', delayReason:'', remarks:''})); }
+  if (action === 'deleteUser') demo.users = demo.users.filter(x => x.email !== p.email);
+  if (action === 'saveUser') { const u = demo.users.find(x => x.email === p.email); if (u) Object.assign(u,p); else demo.users.push({...p}); }
+  const all = demoUser.access !== 'Staff';
+  return Promise.resolve({me:demoUser, today:demo.today, teams:[...new Set(['Script','Cinematographer','Video Editor','Social Media','SEO','Facebook Ads','Graphic Designer','Muna','Nupur',...demo.users.map(u => u.team).filter(Boolean)])],
+    users: all ? demo.users : [demoUser], tasks: all ? demo.tasks : demo.tasks.filter(t => t.email === demoUser.email)});
+}
+
+function demoTiles() {
+  const box = $('demo').querySelector('.roles'); box.innerHTML = '';
+  demo.users.filter(u => u.active !== 'no').forEach(u => {
+    const btn = document.createElement('button');
+    btn.innerHTML = `<span class="av">${esc(u.name.charAt(0).toUpperCase())}</span><span>${esc(u.name)}<small>${esc(u.access)}</small></span>`;
+    btn.onclick = () => { demoUser = u; view = 'dash'; $('pperson').innerHTML = ''; $('person').value = ''; run('load'); };
+    box.appendChild(btn);
+  });
+}
+$('out').onclick = () => {
+  if (API_URL) return location.reload();
+  data = null; $('app').hidden = true; $('out').hidden = true; $('who').textContent = ''; $('login').hidden = false; document.body.classList.add('auth'); demoTiles();
+};
+window.addEventListener('load', async () => {
+  if (!API_URL) {
+    $('demo').hidden = false;
+    demoUser = {access:'Admin'}; await demoApi('load'); demoTiles();
+    return;
+  }
+  google.accounts.id.initialize({client_id:CLIENT_ID, callback: r => { token = r.credential; run('load'); }});
+  google.accounts.id.renderButton($('gbtn'), {theme:'outline', size:'large', shape:'pill'});
+});
+</script>
+</body>
+</html>
