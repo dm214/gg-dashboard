@@ -638,6 +638,15 @@ window.addEventListener('load', async () => {
   document.body.appendChild(b);
   setInterval(function(){var a='';try{a=(data&&data.me&&data.me.access)||''}catch(e){}var l=document.getElementById('login');var ok=/^(Admin|HR|MD)$/i.test(a)&&(!l||l.offsetParent===null);b.style.display=ok?'block':'none'},1000);
 })();
+// ===== HR/MD এর জন্য আলাদা (লোকেশন ছাড়া) রিপোর্ট লিংক =====
+(function(){
+  var MAIN='dm@glossyglowbd.com';
+  var HRMD='https://docs.google.com/spreadsheets/d/1EqJToq01aOC6rdJ5pFMs6_fYHoGGQSpKUnvMA_lKcWU/edit';
+  var FULL='https://docs.google.com/spreadsheets/d/19PBa7byM3_rrvoso6hEt50s8ndnnJE8pNg7JAwPhxHs/edit#gid=1924116822';
+  setInterval(function(){var b=document.getElementById('ggAttRep');if(!b)return;
+    b.onclick=function(){var em='';try{em=((data.me&&data.me.email)||'').toLowerCase()}catch(e){}window.open(em===MAIN?FULL:HRMD,'_blank')};
+  },1500);
+})();
 </script>
 </body>
 </html>
