@@ -372,6 +372,44 @@ window.addEventListener('load', async () => {
   google.accounts.id.initialize({client_id:CLIENT_ID, callback: r => { token = r.credential; run('load'); }});
   google.accounts.id.renderButton($('gbtn'), {theme:'outline', size:'large', shape:'pill'});
 });
+
+// ===== Auto-task chain: Script -> Shoot -> Edit =====
+(function(){
+  const base = run;
+  const CHAIN = { Script: [
+    {team:'Cinematographer', prefix:'শুটিং: ',            after:1},
+    {team:'Muna',            prefix:'শুটিং (স্ক্রিনে): ', after:1},
+    {team:'Nupur',           prefix:'শুটিং (স্ক্রিনে): ', after:1},
+    {team:'Video Editor',    prefix:'এডিটিং: ',           after:1}
+  ]};
+  const addDays = (ds, n) => {
+    const d = new Date(ds+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n);
+    if (d.getUTCDay()===5) d.setUTCDate(d.getUTCDate()+1); // শুক্রবার বাদ
+    return d.toISOString().slice(0,10);
+  };
+  run = async function(action, payload){
+    const assignee = payload && (payload.email || (data && data.me && data.me.email) || '').toLowerCase();
+    const owner = ((data && data.users)||[]).find(u => (u.email||'').toLowerCase()===assignee);
+    const trigger = action==='saveTask' && payload && !payload.id && payload.title
+                    && owner && CHAIN[owner.team] && payload.status!=='Cancelled';
+    const ok = await base(action, payload);
+    if (!ok || !trigger) return ok;
+    let made = 0;
+    for (const st of CHAIN[owner.team]) {
+      const u = (data.users||[]).find(x => x.team===st.team && String(x.active).toLowerCase()!=='no');
+      if (!u) continue;
+      if (await base('saveTask', {
+        date: addDays(payload.date||data.today, st.after),
+        title: st.prefix + payload.title,
+        email: u.email, team: st.team,
+        priority: payload.priority||'', status:'Not Started',
+        remarks: 'অটো: '+owner.name+'-এর "'+payload.title+'" থেকে তৈরি'
+      })) made++;
+    }
+    if (made) toast('✅ '+made+'টি সংশ্লিষ্ট কাজ অটো যোগ হয়েছে');
+    return ok;
+  };
+})();
 </script>
 </body>
 </html>
