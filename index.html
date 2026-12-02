@@ -410,6 +410,53 @@ window.addEventListener('load', async () => {
     return ok;
   };
 })();
+
+// ===== WhatsApp notify panel: নতুন কাজ তৈরির পর প্রত্যেককে WhatsApp-এ জানান =====
+(function(){
+  const base = run;
+  const KEY='gg_wa_phones';
+  const phones = () => { try { return JSON.parse(localStorage.getItem(KEY)||'{}'); } catch(e){ return {}; } };
+  const savePhone = (email, v) => { const p=phones(); p[email.toLowerCase()]=v; try{localStorage.setItem(KEY,JSON.stringify(p));}catch(e){} };
+  const intl = n => { let d=String(n||'').replace(/\D/g,''); if(d.startsWith('00')) d=d.slice(2); if(d.startsWith('0')) d='88'+d; else if(d.length===10 && d[0]==='1') d='880'+d; return d; };
+  const mk = (tag, css, txt) => { const e=document.createElement(tag); if(css) e.style.cssText=css; if(txt!=null) e.textContent=txt; return e; };
+  function panel(items){
+    const old=document.getElementById('ggWa'); if(old) old.remove();
+    const wrap=mk('div','position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px');
+    wrap.id='ggWa';
+    const box=mk('div','background:#fff;border-radius:18px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:inherit');
+    box.appendChild(mk('h3','margin:0 0 4px;color:#E81F8C','কাজ তৈরি হয়েছে ✅'));
+    box.appendChild(mk('div','font-size:13px;color:#666;margin-bottom:12px','প্রত্যেককে WhatsApp-এ জানাতে নিচের বাটনে চাপুন।'));
+    items.forEach(it=>{
+      const row=mk('div','display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid #f3c6dd;border-radius:12px;padding:10px;margin-bottom:8px');
+      const info=mk('div','flex:1;min-width:0');
+      info.appendChild(mk('div','font-weight:700',it.name));
+      info.appendChild(mk('div','font-size:12px;color:#555',it.title+' · '+it.date));
+      const send=mk('button','background:#25D366;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer','WhatsApp');
+      const edit=mk('button','background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px;cursor:pointer','✎');
+      edit.title='নম্বর বদলান';
+      const ask=()=>{ const cur=phones()[it.email.toLowerCase()]||''; const v=prompt(it.name+'-এর WhatsApp নম্বর (01XXXXXXXXX):',cur); if(v===null||!intl(v)) return null; savePhone(it.email,v); return v; };
+      send.onclick=()=>{ let nn=phones()[it.email.toLowerCase()]; if(!nn) nn=ask(); if(!nn) return;
+        const msg='আসসালামু আলাইকুম '+it.name+', আপনার জন্য নতুন কাজ:\n'+it.title+'\nতারিখ: '+it.date+'\nবিস্তারিত: '+location.origin+location.pathname;
+        window.open('https://wa.me/'+intl(nn)+'?text='+encodeURIComponent(msg),'_blank'); };
+      edit.onclick=ask;
+      row.append(info,send,edit); box.appendChild(row);
+    });
+    const close=mk('button','margin-top:6px;background:#E81F8C;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer','বন্ধ করুন');
+    close.onclick=()=>wrap.remove(); box.appendChild(close);
+    wrap.appendChild(box); wrap.onclick=e=>{ if(e.target===wrap) wrap.remove(); };
+    document.body.appendChild(wrap);
+  }
+  run = async function(action, payload){
+    const isNew = action==='saveTask' && payload && !payload.id;
+    const before = new Set(((data&&data.tasks)||[]).map(t=>t.id));
+    const ok = await base(action, payload);
+    if(!ok || !isNew) return ok;
+    const me=((data.me&&data.me.email)||'').toLowerCase();
+    const items=(data.tasks||[]).filter(t=>!before.has(t.id) && (t.email||'').toLowerCase()!==me).map(t=>{ const u=(data.users||[]).find(x=>(x.email||'').toLowerCase()===(t.email||'').toLowerCase()); return {email:t.email,name:u?u.name:t.email,title:t.title,date:t.date}; });
+    if(items.length) panel(items);
+    return ok;
+  };
+})();
 </script>
 </body>
 </html>
