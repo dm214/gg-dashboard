@@ -629,6 +629,15 @@ window.addEventListener('load', async () => {
   }
   setInterval(function(){var l=document.getElementById('login');var ok=who()&&(!l||l.offsetParent===null);fab.style.display=ok?'block':'none'},1000);
 })();
+// ===== হাজিরা রিপোর্ট বাটন (Admin/HR/MD) =====
+(function(){
+  var REPORT='https://docs.google.com/spreadsheets/d/19PBa7byM3_rrvoso6hEt50s8ndnnJE8pNg7JAwPhxHs/edit#gid=1924116822';
+  var b=document.createElement('button');b.id='ggAttRep';b.textContent='📋 হাজিরা রিপোর্ট';
+  b.style.cssText='display:none;position:fixed;right:16px;bottom:74px;z-index:9998;background:#fff;color:#E81F8C;border:2px solid #E81F8C;border-radius:28px;padding:12px 18px;font-size:15px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.12);cursor:pointer';
+  b.onclick=function(){window.open(REPORT,'_blank')};
+  document.body.appendChild(b);
+  setInterval(function(){var a='';try{a=(data&&data.me&&data.me.access)||''}catch(e){}var l=document.getElementById('login');var ok=/^(Admin|HR|MD)$/i.test(a)&&(!l||l.offsetParent===null);b.style.display=ok?'block':'none'},1000);
+})();
 </script>
 </body>
 </html>
