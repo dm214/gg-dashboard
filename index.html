@@ -528,6 +528,69 @@ window.addEventListener('load', async () => {
   let tm; new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(augment,80);}).observe(document.body,{childList:true,subtree:true});
   augment();
 })();
+
+// ===== নামের পাশে WhatsApp বাটন: ৩ ধরনের মেসেজ (শুরু / কতদূর / কখন শেষ) =====
+(function(){
+  const KEY='gg_wa_phones';
+  const phones=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};}};
+  const savePhone=(em,v)=>{const p=phones();p[em.toLowerCase()]=v;try{localStorage.setItem(KEY,JSON.stringify(p));}catch(e){}};
+  const intl=n=>{let d=String(n||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='88'+d;else if(d.length===10&&d[0]==='1')d='880'+d;return d;};
+  const mk=(tag,css,txt)=>{const e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e;};
+  const D=()=>(typeof data!=='undefined'&&data)?data:null;
+  const lc=s=>String(s||'').toLowerCase();
+  const isOpen=t=>t.status==='Not Started'||t.status==='In Progress';
+  const page=()=>location.origin+location.pathname;
+  const isAdmin=()=>{const d=D();return !!(d&&d.me&&d.me.access==='Admin');};
+  const ask=(em,name)=>{const v=prompt(name+'-এর WhatsApp নম্বর (01XXXXXXXXX):',phones()[lc(em)]||'');if(v===null||!intl(v))return null;savePhone(em,v);return v;};
+  const send=(em,name,msg)=>{let n=phones()[lc(em)];if(!n)n=ask(em,name);if(!n)return;window.open('https://wa.me/'+intl(n)+'?text='+encodeURIComponent(msg),'_blank');};
+  const TYPES=[
+    {label:'▶ কাজ শুরু করেছেন কি?', ask:'কাজ শুরু করেছেন কি? যেগুলো শুরু করেননি সেগুলো কখন শুরু করবেন জানাবেন প্লিজ।'},
+    {label:'📊 কাজ কতদূর হয়েছে?', ask:'এখন পর্যন্ত কাজ কতদূর (কত %) হয়েছে? কোনো সমস্যা থাকলে জানাবেন প্লিজ।'},
+    {label:'⏰ কখন শেষ হবে?', ask:'কাজগুলো কখন শেষ হবে? সম্ভাব্য সময় জানাবেন। ডেডলাইনের মধ্যে শেষ না হলে আগেই জানিয়ে দেবেন প্লিজ।'}
+  ];
+  const buildMsg=(u,type)=>{
+    const d=D(); const list=(d.tasks||[]).filter(t=>lc(t.email)===lc(u.email)&&isOpen(t)).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,8);
+    const items=list.length?'\n'+list.map((t,i)=>(i+1)+'. '+t.title+' (ডেডলাইন: '+t.date+')').join('\n')+'\n':'\n';
+    return 'আসসালামু আলাইকুম '+(u.name||u.email)+' 🌸'+items+'\n'+type.ask+'\n\nড্যাশবোর্ডেও স্ট্যাটাস আপডেট করে দিন: '+page();
+  };
+  let menu=null;
+  const closeMenu=()=>{if(menu){menu.remove();menu=null;}};
+  function openMenu(btn,u){
+    closeMenu();
+    const r=btn.getBoundingClientRect();
+    menu=mk('div','position:fixed;z-index:10000;background:#fff;border:1px solid #f3c6dd;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px;min-width:210px;left:'+Math.max(8,Math.min(r.left,window.innerWidth-230))+'px;top:'+(r.bottom+4)+'px');
+    menu.appendChild(mk('div','font-size:12px;color:#888;padding:4px 8px',(u.name||u.email)+'-কে WhatsApp'));
+    TYPES.forEach(tp=>{
+      const it=mk('button','display:block;width:100%;text-align:left;background:#fff;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;font-weight:600',tp.label);
+      it.onmouseenter=()=>it.style.background='#fff0f7'; it.onmouseleave=()=>it.style.background='#fff';
+      it.onclick=e=>{e.stopPropagation();closeMenu();send(u.email,u.name||u.email,buildMsg(u,tp));};
+      menu.appendChild(it);
+    });
+    const ed=mk('button','display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #eee;border-radius:0 0 8px 8px;padding:8px 10px;cursor:pointer;color:#666','✎ নম্বর বদলান');
+    ed.onclick=e=>{e.stopPropagation();closeMenu();ask(u.email,u.name||u.email);};
+    menu.appendChild(ed);
+    document.body.appendChild(menu);
+  }
+  document.addEventListener('click',e=>{if(menu&&!menu.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-wa-name]')))closeMenu();});
+  function augment(){
+    const d=D(); if(!d||!isAdmin()) return;
+    const root=document.getElementById('app')||document.body;
+    const me=lc(d.me&&d.me.email);
+    const byName={}; (d.users||[]).forEach(u=>{ if(lc(u.email)!==me&&u.name) byName[u.name.trim()]=u; });
+    root.querySelectorAll('td,b,span,div,strong,a,p,th').forEach(el=>{
+      if(el.children.length||el.dataset.waSeen) return;
+      if(el.closest('#who,button,select,option,label,#ggWa,#ggWaAllP,.chip,[data-wa-name]')) return;
+      const u=byName[el.textContent.trim()]; if(!u) return;
+      el.dataset.waSeen='1';
+      const b=mk('button','margin-left:6px;background:#25D366;color:#fff;border:0;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle','💬▾');
+      b.dataset.waName=u.email; b.title='WhatsApp-এ মেসেজ পাঠান';
+      b.onclick=e=>{e.stopPropagation();openMenu(b,u);};
+      el.appendChild(b);
+    });
+  }
+  let tm; new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(augment,100);}).observe(document.body,{childList:true,subtree:true});
+  augment();
+})();
 </script>
 </body>
 </html>
