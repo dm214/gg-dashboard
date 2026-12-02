@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Glossy Glow হাজিরা</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossy Glow Attendance</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:#fff0f7;color:#222}
 .w{max-width:420px;margin:0 auto;padding:18px}
@@ -13,33 +13,34 @@ button:disabled{opacity:.5}
 #msg{margin-top:14px;padding:14px;border-radius:12px;background:#fff;text-align:center;font-size:15px;min-height:48px}
 .note{font-size:12px;color:#888;text-align:center;margin-top:16px}
 </style></head><body><div class="w">
-<h1>Glossy Glow হাজিরা</h1>
+<h1>Glossy Glow Attendance</h1>
 <div class="sub" id="clock"></div>
-<select id="name"><option value="">— আপনার নাম বাছুন —</option></select>
-<button data-a="আসলাম">✅ আসলাম</button>
-<button class="alt" data-a="লাঞ্চে গেলাম">🍽 লাঞ্চে গেলাম</button>
-<button class="alt" data-a="লাঞ্চ থেকে ফিরলাম">↩️ লাঞ্চ থেকে ফিরলাম</button>
-<button class="alt" data-a="বের হলাম">🚪 বের হলাম</button>
-<div id="msg">নাম বেছে বাটন চাপুন</div>
-<div class="note">বাটন চাপলে আপনার বর্তমান লোকেশন ও সময় রেকর্ড হবে। লোকেশন অন রাখুন।</div>
+<select id="name"><option value="">— Select your name —</option></select>
+<button data-a="Arrived">✅ Arrived</button>
+<button class="alt" data-a="Lunch Out">🍽 Lunch Out</button>
+<button class="alt" data-a="Lunch In">↩️ Lunch In</button>
+<button class="alt" data-a="Left Office">🚪 Left Office</button>
+<div id="msg">Select your name, then tap a button</div>
+<div class="note">Your current location and time are recorded when you tap a button. Keep location ON.</div>
 </div><script>
 var FORM='https://docs.google.com/forms/d/e/1FAIpQLSfTKukHQTT0dneiS2Yh9et5a7OSb_zByKtrzxY92FM3OP-uIg/formResponse';
 var E={name:'entry.2050937065',action:'entry.1347713811',loc:'entry.1986524114'};
 var NAMES=['Raihan Ahmed','Ahanaf Mahi Bhuiyan','Nasrin Akter','Asma-ul-husna','Nymur Rahman','Muna','Nupur','Boot','Md Saiful Islam','Office Assistant'];
-var OFFICE=null; // {lat:0,lng:0} বসালে অফিস থেকে দূরত্ব দেখাবে
+var OFFICE=null; // {lat:0,lng:0} বসালে From office:  দূরত্ব দেখাবে
 var sel=document.getElementById('name'),msg=document.getElementById('msg');
 NAMES.forEach(function(n){var o=document.createElement('option');o.value=o.textContent=n;sel.appendChild(o)});
 try{sel.value=localStorage.getItem('gg_att_name')||''}catch(e){}
 sel.onchange=function(){try{localStorage.setItem('gg_att_name',sel.value)}catch(e){}};
-function tick(){document.getElementById('clock').textContent=new Date().toLocaleString('bn-BD')}tick();setInterval(tick,1000);
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleString('en-GB')}tick();setInterval(tick,1000);
 function dist(a,b,c,d){var R=6371000,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p,z=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)*Math.sin(y/2);return Math.round(2*R*Math.atan2(Math.sqrt(z),Math.sqrt(1-z)))}
 function send(action,loc){var fd=new FormData();fd.append(E.name,sel.value);fd.append(E.action,action);fd.append(E.loc,loc);return fetch(FORM,{method:'POST',mode:'no-cors',body:fd})}
 var btns=document.querySelectorAll('button');
 btns.forEach(function(b){b.onclick=function(){
- if(!sel.value){msg.textContent='⚠️ আগে নাম বাছুন';return}
- var a=b.getAttribute('data-a');btns.forEach(function(x){x.disabled=true});msg.textContent='📍 লোকেশন নেওয়া হচ্ছে...';
- var done=function(loc){send(a,loc).then(function(){msg.textContent='✅ '+sel.value+' — '+a+' ('+new Date().toLocaleTimeString('bn-BD')+') রেকর্ড হয়েছে';btns.forEach(function(x){x.disabled=false})}).catch(function(){msg.textContent='❌ পাঠানো যায়নি, নেট চেক করে আবার চাপুন';btns.forEach(function(x){x.disabled=false})})};
- if(!navigator.geolocation){done('❌ লোকেশন সাপোর্ট নেই');return}
- navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude,ln=p.coords.longitude;var s='https://maps.google.com/?q='+la+','+ln+' (±'+Math.round(p.coords.accuracy)+'m)';if(OFFICE)s+=' | অফিস থেকে '+dist(la,ln,OFFICE.lat,OFFICE.lng)+'m';done(s)},function(){done('❌ লোকেশন পাওয়া যায়নি')},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+ if(!sel.value){msg.textContent='⚠️ Select your name first';return}
+ var a=b.getAttribute('data-a');btns.forEach(function(x){x.disabled=true});msg.textContent='📍 Getting location...';
+ var done=function(loc){send(a,loc).then(function(){msg.textContent='✅ '+sel.value+' — '+a+' ('+new Date().toLocaleTimeString('en-GB')+') recorded';btns.forEach(function(x){x.disabled=false})}).catch(function(){msg.textContent='❌ Failed to send, check internet and try again';btns.forEach(function(x){x.disabled=false})})};
+ if(!navigator.geolocation){done('❌ Location not supported');return}
+ navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude,ln=p.coords.longitude;var s='https://maps.google.com/?q='+la+','+ln+' (±'+Math.round(p.coords.accuracy)+'m)';if(OFFICE)s+=' | From office:  '+dist(la,ln,OFFICE.lat,OFFICE.lng)+'m';done(s)},function(){done('❌ Location not available')},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }});
 </script></body></html>
+
