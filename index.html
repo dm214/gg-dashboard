@@ -546,9 +546,11 @@ window.addEventListener('load', async () => {
   const TYPES=[
     {label:'▶ কাজ শুরু করেছেন কি?', ask:'কাজ শুরু করেছেন কি? যেগুলো শুরু করেননি সেগুলো কখন শুরু করবেন জানাবেন প্লিজ।'},
     {label:'📊 কাজ কতদূর হয়েছে?', ask:'এখন পর্যন্ত কাজ কতদূর (কত %) হয়েছে? কোনো সমস্যা থাকলে জানাবেন প্লিজ।'},
-    {label:'⏰ কখন শেষ হবে?', ask:'কাজগুলো কখন শেষ হবে? সম্ভাব্য সময় জানাবেন। ডেডলাইনের মধ্যে শেষ না হলে আগেই জানিয়ে দেবেন প্লিজ।'}
+    {label:'⏰ কখন শেষ হবে?', ask:'কাজগুলো কখন শেষ হবে? সম্ভাব্য সময় জানাবেন। ডেডলাইনের মধ্যে শেষ না হলে আগেই জানিয়ে দেবেন প্লিজ।'},
+    {label:'👏 প্রশংসা করুন', done:true, ask:'আপনার কাজটি আমাদের পছন্দ হয়েছে 👏 অসাধারণ কাজের জন্য ধন্যবাদ! এভাবেই চালিয়ে যান।'}
   ];
   const buildMsg=(u,type)=>{
+    if(type.done){ const dd=(D().tasks||[]).filter(t=>lc(t.email)===lc(u.email)&&t.status==='Done').sort((a,b)=>String(b.doneDate||b.date).localeCompare(String(a.doneDate||a.date))).slice(0,3); return 'আসসালামু আলাইকুম '+(u.name||u.email)+' 🌸'+(dd.length?'\n'+dd.map(t=>'✅ '+t.title).join('\n')+'\n':'\n')+'\n'+type.ask; }
     const d=D(); const list=(d.tasks||[]).filter(t=>lc(t.email)===lc(u.email)&&isOpen(t)).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,8);
     const items=list.length?'\n'+list.map((t,i)=>(i+1)+'. '+t.title+' (ডেডলাইন: '+t.date+')').join('\n')+'\n':'\n';
     return 'আসসালামু আলাইকুম '+(u.name||u.email)+' 🌸'+items+'\n'+type.ask+'\n\nড্যাশবোর্ডেও স্ট্যাটাস আপডেট করে দিন: '+page();
