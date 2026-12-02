@@ -595,6 +595,40 @@ window.addEventListener('load', async () => {
   let tm; new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(augment,100);}).observe(document.body,{childList:true,subtree:true});
   augment();
 })();
+// ===== হাজিরা বাটন (প্রত্যেকের নিজের লগইনে) =====
+(function(){
+  var FORM='https://docs.google.com/forms/d/e/1FAIpQLSfTKukHQTT0dneiS2Yh9et5a7OSb_zByKtrzxY92FM3OP-uIg/formResponse';
+  var E={name:'entry.2050937065',action:'entry.1347713811',loc:'entry.1986524114'};
+  var OFFICE={lat:23.87106,lng:90.381168},RADIUS=100;
+  var ACTS=['Arrived','Lunch Out','Lunch In','Left Office'];
+  var ICON={'Arrived':'✅','Lunch Out':'🍽','Lunch In':'↩️','Left Office':'🚪'};
+  function dist(a,b,c,d){var R=6371000,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p,z=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)*Math.sin(y/2);return Math.round(2*R*Math.atan2(Math.sqrt(z),Math.sqrt(1-z)))}
+  function who(){try{return (data&&data.me&&data.me.name)||''}catch(e){return ''}}
+  var fab=document.createElement('button');fab.id='ggAtt';fab.textContent='📍 হাজিরা';
+  fab.style.cssText='display:none;position:fixed;right:16px;bottom:16px;z-index:9998;background:#E81F8C;color:#fff;border:0;border-radius:28px;padding:14px 20px;font-size:16px;font-weight:700;box-shadow:0 6px 18px rgba(232,31,140,.4);cursor:pointer';
+  var ov=document.createElement('div');ov.id='ggAttP';
+  ov.style.cssText='display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);align-items:center;justify-content:center';
+  var box=document.createElement('div');box.style.cssText='background:#fff;border-radius:16px;padding:18px;width:min(92vw,360px)';
+  var ttl=document.createElement('div');ttl.style.cssText='font-weight:800;color:#E81F8C;font-size:18px;text-align:center';
+  var msg=document.createElement('div');msg.style.cssText='margin-top:12px;padding:10px;background:#fff0f7;border-radius:10px;text-align:center;font-size:14px;min-height:40px';msg.textContent='বাটন চাপুন';
+  var btns=[];
+  box.appendChild(ttl);
+  ACTS.forEach(function(a,i){var b=document.createElement('button');b.textContent=ICON[a]+' '+a;b.style.cssText='display:block;width:100%;margin-top:10px;padding:14px;font-size:17px;font-weight:700;border-radius:12px;cursor:pointer;'+(i==0?'background:#E81F8C;color:#fff;border:0':'background:#fff;color:#E81F8C;border:2px solid #E81F8C');b.onclick=function(){go(a)};btns.push(b);box.appendChild(b)});
+  var cl=document.createElement('button');cl.textContent='বন্ধ করুন';cl.style.cssText='display:block;width:100%;margin-top:12px;padding:10px;border:0;background:none;color:#888;cursor:pointer';cl.onclick=function(){ov.style.display='none'};
+  box.appendChild(msg);box.appendChild(cl);ov.appendChild(box);
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.style.display='none'});
+  document.body.appendChild(fab);document.body.appendChild(ov);
+  fab.onclick=function(){ttl.textContent='হাজিরা — '+who();msg.textContent='বাটন চাপুন (লোকেশন অন রাখুন)';ov.style.display='flex'};
+  function send(a,loc){var fd=new FormData();fd.append(E.name,who());fd.append(E.action,a);fd.append(E.loc,loc);return fetch(FORM,{method:'POST',mode:'no-cors',body:fd})}
+  function go(a){
+    if(!who()){msg.textContent='⚠️ নাম পাওয়া যায়নি, আবার লগইন করুন';return}
+    btns.forEach(function(b){b.disabled=true});msg.textContent='📍 লোকেশন নেওয়া হচ্ছে...';
+    var done=function(loc){send(a,loc).then(function(){msg.textContent='✅ '+a+' রেকর্ড হয়েছে ('+new Date().toLocaleTimeString('en-GB')+')';btns.forEach(function(b){b.disabled=false})}).catch(function(){msg.textContent='❌ পাঠানো যায়নি, নেট চেক করে আবার চাপুন';btns.forEach(function(b){b.disabled=false})})};
+    if(!navigator.geolocation){done('❌ Location not supported');return}
+    navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude,ln=p.coords.longitude,d=dist(la,ln,OFFICE.lat,OFFICE.lng);done('https://maps.google.com/?q='+la+','+ln+' (±'+Math.round(p.coords.accuracy)+'m) | '+d+'m from office | '+(d<=RADIUS?'IN OFFICE':'OUTSIDE OFFICE'))},function(){done('❌ Location not available')},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  }
+  setInterval(function(){var l=document.getElementById('login');var ok=who()&&(!l||l.offsetParent===null);fab.style.display=ok?'block':'none'},1000);
+})();
 </script>
 </body>
 </html>
