@@ -26,7 +26,7 @@ button:disabled{opacity:.5}
 var FORM='https://docs.google.com/forms/d/e/1FAIpQLSfTKukHQTT0dneiS2Yh9et5a7OSb_zByKtrzxY92FM3OP-uIg/formResponse';
 var E={name:'entry.2050937065',action:'entry.1347713811',loc:'entry.1986524114'};
 var NAMES=['Raihan Ahmed','Ahanaf Mahi Bhuiyan','Nasrin Akter','Asma-ul-husna','Nymur Rahman','Muna','Nupur','Boot','Md Saiful Islam','Office Assistant'];
-var OFFICE=null; // {lat:0,lng:0} বসালে From office:  দূরত্ব দেখাবে
+var OFFICE={lat:23.87106,lng:90.381168},RADIUS=100;
 var sel=document.getElementById('name'),msg=document.getElementById('msg');
 NAMES.forEach(function(n){var o=document.createElement('option');o.value=o.textContent=n;sel.appendChild(o)});
 try{sel.value=localStorage.getItem('gg_att_name')||''}catch(e){}
@@ -40,7 +40,9 @@ btns.forEach(function(b){b.onclick=function(){
  var a=b.getAttribute('data-a');btns.forEach(function(x){x.disabled=true});msg.textContent='📍 Getting location...';
  var done=function(loc){send(a,loc).then(function(){msg.textContent='✅ '+sel.value+' — '+a+' ('+new Date().toLocaleTimeString('en-GB')+') recorded';btns.forEach(function(x){x.disabled=false})}).catch(function(){msg.textContent='❌ Failed to send, check internet and try again';btns.forEach(function(x){x.disabled=false})})};
  if(!navigator.geolocation){done('❌ Location not supported');return}
- navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude,ln=p.coords.longitude;var s='https://maps.google.com/?q='+la+','+ln+' (±'+Math.round(p.coords.accuracy)+'m)';if(OFFICE)s+=' | From office:  '+dist(la,ln,OFFICE.lat,OFFICE.lng)+'m';done(s)},function(){done('❌ Location not available')},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+ navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude,ln=p.coords.longitude;var s='https://maps.google.com/?q='+la+','+ln+' (±'+Math.round(p.coords.accuracy)+'m)';if(OFFICE){var d=dist(la,ln,OFFICE.lat,OFFICE.lng);s+=' | '+d+'m from office | '+(d<=RADIUS?'IN OFFICE':'OUTSIDE OFFICE')}done(s)},function(){done('❌ Location not available')},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }});
 </script></body></html>
+
+
 
