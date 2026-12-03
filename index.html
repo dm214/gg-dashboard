@@ -105,6 +105,29 @@ dialog{border:0;border-radius:22px;padding:22px;width:min(460px,94vw);box-shadow
  <div class="card" id="usersCard" data-view="team"><div class="bar between"><h3>টিম মেম্বার <span class="chip" id="count"></span></h3><button class="p" id="addUser">+ নতুন মেম্বার</button></div><p></p><div class="members" id="users"></div></div>
 </div>
 </main>
+<style>
+.gg-foot{max-width:1160px;margin:28px auto 90px;padding:0 16px}
+.gg-foot .box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;color:var(--mute);font-size:13px;line-height:1.7}
+.gg-foot b{color:var(--ink)}
+.gg-foot details{margin-top:8px}
+.gg-foot summary{cursor:pointer;color:var(--pink);font-weight:600}
+.gg-foot ol{margin:8px 0 0 18px;padding:0}
+.gg-foot .copy{text-align:center;margin-top:12px;font-size:12px}
+</style>
+<footer class="gg-foot"><div class="box">
+<b>Glossy Glow Team Dashboard</b> · শুধু টিম সদস্যদের জন্য।
+<details><summary>শর্তাবলি ও প্রাইভেসি নোটিশ</summary><ol>
+<li><b>উদ্দেশ্য:</b> অফিসের দৈনিক উপস্থিতি (আসা, লাঞ্চে যাওয়া-আসা ও বের হওয়া) রেকর্ড করা।</li>
+<li><b>ব্যবহার:</b> অফিসের পিসি থেকে অফিসিয়াল ইমেইল দিয়ে লগইন করে প্রতিবার বাটন চাপবেন।</li>
+<li><b>লোকেশন চেক:</b> বাটন চাপার সময় ব্রাউজারের লোকেশন একবার দেখা হয়, শুধু নিশ্চিত হতে যে আপনি অফিসে আছেন। অন্য কোনো সময় আপনাকে ট্র্যাক করা হয় না।</li>
+<li><b>কী সংরক্ষণ হয়:</b> নাম, অফিসিয়াল ইমেইল ও এন্ট্রির সময়। শুধু অনুমোদিত ম্যানেজমেন্ট এটা দেখতে পারে।</li>
+<li><b>সম্মতি:</b> লোকেশন দেওয়া আপনার ইচ্ছা। সম্মত না হলে ম্যানেজারকে জানান, আপনার হাজিরা হাতে রেকর্ড হবে।</li>
+<li><b>সঠিকতা:</b> অন্যের হয়ে বা অফিসের বাইরে থেকে হাজিরা দেবেন না। ভুয়া এন্ট্রির জন্য কোম্পানির নিয়মে ব্যবস্থা নেওয়া হতে পারে।</li>
+<li><b>ডেটা সুরক্ষা:</b> বাংলাদেশের প্রযোজ্য ডেটা প্রটেকশন আইন মেনে তথ্য ব্যবহার করা হয়।</li>
+<li><b>যোগাযোগ:</b> প্রশ্ন বা সম্মতি প্রত্যাহারের জন্য ম্যানেজারের সঙ্গে যোগাযোগ করুন।</li>
+</ol></details>
+<div class="copy">© 2026 Glossy Glow · সর্বস্বত্ব সংরক্ষিত</div>
+</div></footer>
 <dialog id="dlg"><form method="dialog" id="form"></form></dialog>
 <div id="msg"></div>
 <script>
